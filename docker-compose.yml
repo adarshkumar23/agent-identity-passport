@@ -1,0 +1,61 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:15
+    container_name: aip-db
+    environment:
+      POSTGRES_DB: passport_db
+      POSTGRES_USER: passport
+      POSTGRES_PASSWORD: passport123
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - aip-network
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U passport"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  passport-service:
+    build: .
+    container_name: aip-passport
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://passport:passport123@db:5432/passport_db
+      - JWT_SECRET=agent-passport-secret-2024
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./dashboard:/dashboard
+    restart: unless-stopped
+    networks:
+      - aip-network
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - aip-network
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=passport123
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+    networks:
+      - aip-network
+
+volumes:
+  pg-data:
+
+networks:
+  aip-network:
+    driver: bridge

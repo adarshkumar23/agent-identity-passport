@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Agent Identity Passport — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--void:#010408;--deep:#050c14;--surface:#071018;--glass:rgba(0,240,255,0.03);--glass2:rgba(0,240,255,0.06);--border:rgba(0,240,255,0.1);--border2:rgba(0,240,255,0.2);--cyan:#00f0ff;--cyan2:#00bcd4;--violet:#7c3aed;--violet2:#a78bfa;--amber:#f59e0b;--red:#ff3b5c;--green:#00e5a0;--text:#cce8f0;--muted:#3d6273;--glow-cyan:0 0 30px rgba(0,240,255,0.25);--glow-violet:0 0 30px rgba(124,58,237,0.3);--glow-red:0 0 30px rgba(255,59,92,0.3);--glow-green:0 0 30px rgba(0,229,160,0.25);}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--void);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.6;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:1;}
+.app{position:relative;z-index:2;}
+.header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:32px;padding:20px 36px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(0,240,255,0.04) 0%,transparent 100%);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:16px;}
+.brand-mark{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;}
+.brand-mark::before{content:'';position:absolute;inset:0;border:1.5px solid var(--cyan);border-radius:12px;box-shadow:var(--glow-cyan),inset 0 0 20px rgba(0,240,255,0.05);}
+.brand-icon{font-size:22px;position:relative;z-index:1;}
+.brand-info h1{font-size:20px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(135deg,#fff 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-info p{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+.header-nav{display:flex;align-items:center;gap:8px;}
+.nav-pill{padding:6px 16px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:0.8px;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.2s;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
+.nav-pill:hover,.nav-pill.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.05);box-shadow:var(--glow-cyan);}
+.header-status{display:flex;align-items:center;gap:16px;}
+.status-chip{display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:100px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);font-size:11px;font-weight:700;color:var(--green);letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;box-shadow:var(--glow-green);}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulseDot 2s ease-in-out infinite;}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:0.5;}}
+.time-display{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:1px;}
+.threat-banner{display:none;margin:16px 36px 0;padding:14px 20px;border-radius:10px;border:1px solid rgba(255,59,92,0.4);background:rgba(255,59,92,0.05);animation:threatPulse 1.5s ease-in-out infinite;align-items:center;gap:12px;}
+.threat-banner.active{display:flex;}
+@keyframes threatPulse{0%,100%{border-color:rgba(255,59,92,0.4);}50%{border-color:rgba(255,59,92,0.8);box-shadow:var(--glow-red);}}
+.threat-icon{font-size:20px;}
+.threat-text{flex:1;}
+.threat-title{font-size:13px;font-weight:700;color:var(--red);margin-bottom:2px;}
+.threat-body{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.threat-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;}
+.main{padding:24px 36px;display:flex;flex-direction:column;gap:20px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.stat{position:relative;overflow:hidden;padding:22px 24px;background:var(--glass);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(12px);transition:all 0.3s;}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;opacity:0;transition:opacity 0.3s;}
+.stat:hover{border-color:var(--border2);transform:translateY(-3px);}
+.stat:hover::before{opacity:1;}
+.stat.s-cyan::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.stat.s-green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.stat.s-red::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.stat.s-amber::before{background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.stat:hover.s-cyan{box-shadow:var(--glow-cyan);}
+.stat:hover.s-green{box-shadow:var(--glow-green);}
+.stat:hover.s-red{box-shadow:var(--glow-red);}
+.stat:hover.s-amber{box-shadow:0 0 30px rgba(245,158,11,0.25);}
+.stat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.stat-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-family:'IBM Plex Mono',monospace;}
+.stat-icon{font-size:18px;opacity:0.7;}
+.stat-num{font-size:44px;font-weight:800;line-height:1;font-family:'IBM Plex Mono',monospace;}
+.s-cyan .stat-num{color:var(--cyan);}
+.s-green .stat-num{color:var(--green);}
+.s-red .stat-num{color:var(--red);}
+.s-amber .stat-num{color:var(--amber);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.panel{background:var(--glass);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(12px);overflow:hidden;transition:border-color 0.3s;}
+.panel:hover{border-color:var(--border2);}
+.panel-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(0,240,255,0.02);}
+.panel-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.panel-title-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.icon-red{background:rgba(255,59,92,0.15);border:1px solid rgba(255,59,92,0.3);}
+.icon-cyan{background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.2);}
+.icon-violet{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);}
+.icon-green{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.2);}
+.panel-badge{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:4px 10px;border-radius:100px;border:1px solid var(--border);color:var(--muted);}
+.panel-body{padding:20px;}
+.chaos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.chaos-card{padding:16px;border-radius:12px;border:1px solid;cursor:pointer;transition:all 0.25s;text-align:left;background:transparent;font-family:'Syne',sans-serif;position:relative;overflow:hidden;}
+.chaos-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.25s;}
+.chaos-card:hover::before{opacity:1;}
+.chaos-card:hover{transform:translateY(-2px);}
+.chaos-card.c-red{border-color:rgba(255,59,92,0.3);color:#ff8fa3;}
+.chaos-card.c-red::before{background:radial-gradient(circle at 50% 0%,rgba(255,59,92,0.1),transparent 70%);}
+.chaos-card.c-red:hover{border-color:rgba(255,59,92,0.6);box-shadow:var(--glow-red);}
+.chaos-card.c-amber{border-color:rgba(245,158,11,0.3);color:#fcd34d;}
+.chaos-card.c-amber::before{background:radial-gradient(circle at 50% 0%,rgba(245,158,11,0.1),transparent 70%);}
+.chaos-card.c-amber:hover{border-color:rgba(245,158,11,0.6);box-shadow:0 0 25px rgba(245,158,11,0.25);}
+.chaos-card.c-cyan{border-color:rgba(0,240,255,0.2);color:#a5f3fc;}
+.chaos-card.c-cyan::before{background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 70%);}
+.chaos-card.c-cyan:hover{border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);}
+.chaos-card.c-violet{border-color:rgba(124,58,237,0.3);color:#c4b5fd;}
+.chaos-card.c-violet::before{background:radial-gradient(circle at 50% 0%,rgba(124,58,237,0.1),transparent 70%);}
+.chaos-card.c-violet:hover{border-color:rgba(124,58,237,0.6);box-shadow:var(--glow-violet);}
+.chaos-emoji{font-size:26px;margin-bottom:10px;display:block;}
+.chaos-name{font-size:13px;font-weight:700;margin-bottom:4px;}
+.chaos-desc{font-size:10px;opacity:0.55;font-family:'IBM Plex Mono',monospace;margin-bottom:8px;}
+.chaos-sev{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:100px;font-family:'IBM Plex Mono',monospace;}
+.sev-CRITICAL{background:rgba(255,59,92,0.2);color:#ff8fa3;border:1px solid rgba(255,59,92,0.3);}
+.sev-HIGH{background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.3);}
+.sev-MEDIUM{background:rgba(124,58,237,0.15);color:#c4b5fd;border:1px solid rgba(124,58,237,0.3);}
+.sev-LOW{background:rgba(0,240,255,0.1);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
+.field{margin-bottom:14px;}
+.field-label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-family:'IBM Plex Mono',monospace;}
+.field-input,.field-select{width:100%;padding:11px 14px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:'Syne',sans-serif;outline:none;transition:all 0.2s;}
+.field-input::placeholder{color:var(--muted);}
+.field-input:focus,.field-select:focus{border-color:rgba(0,240,255,0.4);background:rgba(0,240,255,0.03);box-shadow:0 0 0 3px rgba(0,240,255,0.05);}
+.field-select option{background:#071018;}
+.btn-issue{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,rgba(0,240,255,0.15),rgba(124,58,237,0.2));border:1px solid rgba(0,240,255,0.25);color:var(--cyan);font-size:14px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden;letter-spacing:0.5px;}
+.btn-issue::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,240,255,0.1),transparent);transition:left 0.4s;}
+.btn-issue:hover::before{left:100%;}
+.btn-issue:hover{background:linear-gradient(135deg,rgba(0,240,255,0.2),rgba(124,58,237,0.3));border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);transform:translateY(-1px);}
+.issued-toast{display:none;margin-top:14px;padding:14px;border-radius:10px;border:1px solid rgba(0,229,160,0.25);background:rgba(0,229,160,0.04);}
+.issued-toast.show{display:block;animation:toastIn 0.3s ease;}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.toast-label{font-size:10px;color:var(--green);font-weight:700;letter-spacing:1px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.toast-token{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);word-break:break-all;line-height:1.7;background:rgba(0,0,0,0.3);padding:8px;border-radius:6px;}
+.toast-meta{display:flex;gap:12px;margin-top:8px;}
+.toast-chip{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:3px 10px;border-radius:100px;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.2);color:var(--green);}
+.passport-scroll{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
+.p-card{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;transition:all 0.2s;}
+.p-card:hover{border-color:var(--border2);background:rgba(0,240,255,0.02);}
+.p-card.is-revoked{opacity:0.35;border-color:rgba(255,59,92,0.2);}
+.p-avatar{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.15);}
+.p-info{flex:1;min-width:0;}
+.p-name{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-meta{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.trust-tag{font-size:10px;font-weight:700;letter-spacing:0.5px;padding:3px 9px;border-radius:100px;font-family:'IBM Plex Mono',monospace;flex-shrink:0;margin-right:8px;}
+.t-HIGH{background:rgba(255,59,92,0.1);color:#ff8fa3;border:1px solid rgba(255,59,92,0.25);}
+.t-MEDIUM{background:rgba(245,158,11,0.1);color:#fcd34d;border:1px solid rgba(245,158,11,0.25);}
+.t-LOW{background:rgba(0,240,255,0.08);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
+.btn-revoke{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,59,92,0.3);background:rgba(255,59,92,0.08);color:#ff8fa3;font-size:10px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+.btn-revoke:hover{background:rgba(255,59,92,0.2);border-color:rgba(255,59,92,0.5);}
+.revoked-label{font-size:10px;color:var(--red);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+.audit-scroll{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+.a-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:9px;background:rgba(0,0,0,0.25);border-left:2px solid transparent;animation:auditIn 0.35s ease;}
+@keyframes auditIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.a-row.ok{border-left-color:var(--green);}
+.a-row.no{border-left-color:var(--red);}
+.a-icon{font-size:14px;margin-top:1px;flex-shrink:0;}
+.a-body{flex:1;min-width:0;}
+.a-main{font-size:12px;font-weight:600;margin-bottom:2px;}
+.a-main em{font-style:normal;color:var(--cyan);}
+.a-sub{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.a-time{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-shrink:0;white-space:nowrap;}
+.terminal{background:rgba(0,0,0,0.6);border-radius:12px;border:1px solid rgba(0,240,255,0.12);overflow:hidden;}
+.terminal-bar{padding:10px 14px;background:rgba(0,240,255,0.04);border-bottom:1px solid rgba(0,240,255,0.1);display:flex;align-items:center;gap:8px;}
+.term-dot{width:10px;height:10px;border-radius:50%;}
+.td-r{background:rgba(255,59,92,0.7);}
+.td-y{background:rgba(245,158,11,0.7);}
+.td-g{background:rgba(0,229,160,0.7);}
+.term-title{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-left:8px;}
+.terminal-body{padding:14px;max-height:180px;overflow-y:auto;}
+.term-line{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.8;display:flex;gap:10px;}
+.term-ts{color:var(--muted);flex-shrink:0;}
+.term-type-info{color:var(--cyan);}
+.term-type-warn{color:var(--amber);}
+.term-type-error{color:var(--red);}
+.term-type-success{color:var(--green);}
+.term-msg{color:rgba(204,232,240,0.7);}
+.term-cursor{display:inline-block;width:7px;height:13px;background:var(--cyan);margin-left:2px;vertical-align:middle;animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0;}}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.15);border-radius:2px;}
+.empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace;}
+.empty-icon{font-size:28px;margin-bottom:10px;opacity:0.4;}
+.btn-refresh{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:10px;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;}
+.btn-refresh:hover{border-color:var(--cyan);color:var(--cyan);}
+@media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr);}.grid-2{grid-template-columns:1fr;}.header{grid-template-columns:auto auto;}.header-nav{display:none;}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark"><div class="brand-icon">🛂</div></div>
+      <div class="brand-info">
+        <h1>Agent Identity Passport</h1>
+        <p>// PRODUCTION TRUST FRAMEWORK v1.0</p>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-pill active">Dashboard</button>
+      <button class="nav-pill" onclick="window.open('/metrics','_blank')">Metrics</button>
+      <button class="nav-pill" onclick="window.open('/health','_blank')">Health</button>
+    </nav>
+    <div class="header-status">
+      <div class="time-display" id="clock">00:00:00</div>
+      <div class="status-chip"><div class="pulse-dot"></div>SYSTEM ONLINE</div>
+    </div>
+  </header>
+  <div class="threat-banner" id="threat-banner">
+    <div class="threat-icon">⚠️</div>
+    <div class="threat-text">
+      <div class="threat-title" id="threat-title">CHAOS EVENT DETECTED</div>
+      <div class="threat-body" id="threat-body"></div>
+    </div>
+    <button class="threat-close" onclick="document.getElementById('threat-banner').classList.remove('active')">✕</button>
+  </div>
+  <main class="main">
+    <div class="stats-row">
+      <div class="stat s-cyan"><div class="stat-header"><span class="stat-label">Passports Issued</span><span class="stat-icon">🛂</span></div><div class="stat-num" id="s-total">0</div><div class="stat-sub">all time</div></div>
+      <div class="stat s-green"><div class="stat-header"><span class="stat-label">Actions Executed</span><span class="stat-icon">⚡</span></div><div class="stat-num" id="s-actions">0</div><div class="stat-sub">agent operations</div></div>
+      <div class="stat s-red"><div class="stat-header"><span class="stat-label">Revoked</span><span class="stat-icon">🚫</span></div><div class="stat-num" id="s-revoked">0</div><div class="stat-sub">passports terminated</div></div>
+      <div class="stat s-amber"><div class="stat-header"><span class="stat-label">Denied</span><span class="stat-icon">🔒</span></div><div class="stat-num" id="s-denied">0</div><div class="stat-sub">unauthorized blocked</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-red">🔥</div>Chaos Simulator</div><span class="panel-badge">4 SCENARIOS</span></div>
+        <div class="panel-body">
+          <div class="chaos-grid">
+            <button class="chaos-card c-red" onclick="fireChaos('service_down')"><span class="chaos-emoji">💥</span><div class="chaos-name">Service Down</div><div class="chaos-desc">api-gateway · offline</div><span class="chaos-sev sev-CRITICAL">● CRITICAL</span></button>
+            <button class="chaos-card c-amber" onclick="fireChaos('bad_deploy')"><span class="chaos-emoji">🚨</span><div class="chaos-name">Bad Deploy</div><div class="chaos-desc">frontend · broken release</div><span class="chaos-sev sev-HIGH">● HIGH</span></button>
+            <button class="chaos-card c-violet" onclick="fireChaos('memory_leak')"><span class="chaos-emoji">🧠</span><div class="chaos-name">Memory Leak</div><div class="chaos-desc">worker-pod · degrading</div><span class="chaos-sev sev-MEDIUM">● MEDIUM</span></button>
+            <button class="chaos-card c-cyan" onclick="fireChaos('cache_miss')"><span class="chaos-emoji">📦</span><div class="chaos-name">Cache Miss</div><div class="chaos-desc">redis · miss storm</div><span class="chaos-sev sev-LOW">● LOW</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-cyan">🆕</div>Issue Agent Passport</div><span class="panel-badge">JWT · SIGNED</span></div>
+        <div class="panel-body">
+          <div class="field"><label class="field-label">Agent Name</label><input class="field-input" id="agent-name" placeholder="e.g. RecoveryBot-Alpha"/></div>
+          <div class="field"><label class="field-label">Agent Type</label><select class="field-select" id="agent-type"><option value="healing">🔧 Healing Agent</option><option value="monitor">👁 Monitor Agent</option><option value="scaler">📈 Scaler Agent</option><option value="rollback">↩ Rollback Agent</option></select></div>
+          <div class="field"><label class="field-label">Trust Level</label><select class="field-select" id="trust-level"><option value="HIGH">🔴 HIGH — Full system access</option><option value="MEDIUM">🟡 MEDIUM — Limited operations</option><option value="LOW">🔵 LOW — Read only</option></select></div>
+          <button class="btn-issue" onclick="issuePassport()">⬡ &nbsp;ISSUE PASSPORT</button>
+          <div class="issued-toast" id="issued-toast"><div class="toast-label">✓ PASSPORT ISSUED</div><div class="toast-token" id="toast-token"></div><div class="toast-meta"><span class="toast-chip" id="toast-agent"></span><span class="toast-chip" id="toast-trust"></span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-violet">🪪</div>Active Passports</div><button class="btn-refresh" onclick="loadPassports()">↻ REFRESH</button></div>
+        <div class="panel-body"><div class="passport-scroll" id="passport-list"><div class="empty"><div class="empty-icon">🤖</div>No agents registered yet</div></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-green">📋</div>Live Audit Trail</div><div class="status-chip" style="font-size:9px;padding:4px 10px;"><div class="pulse-dot"></div>LIVE</div></div>
+        <div class="panel-body"><div class="audit-scroll" id="audit-list"><div class="empty"><div class="empty-icon">📡</div>Awaiting agent events...</div></div></div>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="term-dot td-r"></div><div class="term-dot td-y"></div><div class="term-dot td-g"></div><div class="term-title">agent-passport-service — system log</div></div>
+      <div class="terminal-body" id="terminal-body">
+        <div class="term-line"><span class="term-ts">00:00:00</span><span class="term-type-success">SUCCESS</span><span class="term-msg">Agent Identity Passport initialized</span></div>
+        <div class="term-line"><span class="term-ts">00:00:00</span><span class="term-type-info">INFO</span><span class="term-msg">JWT authentication active · PostgreSQL connected<span class="term-cursor"></span></span></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+class Particle{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;this.r=Math.random()*1.5+0.3;this.alpha=Math.random()*0.4+0.05;this.color=Math.random()>0.7?'124,58,237':'0,240,255';}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.color},${this.alpha})`;ctx.fill();}}
+function initParticles(){particles=Array.from({length:120},()=>new Particle());}
+function drawConnections(){for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x;const dy=particles[i].y-particles[j].y;const d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(0,240,255,${0.04*(1-d/100)})`;ctx.lineWidth=0.5;ctx.stroke();}}}}
+function animateParticles(){ctx.clearRect(0,0,W,H);drawConnections();particles.forEach(p=>{p.update();p.draw();});requestAnimationFrame(animateParticles);}
+window.addEventListener('resize',()=>{resize();initParticles();});
+resize();initParticles();animateParticles();
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});}
+setInterval(updateClock,1000);updateClock();
+function termLog(msg,type='info'){const tb=document.getElementById('terminal-body');const ts=new Date().toLocaleTimeString('en-US',{hour12:false});const typeMap={info:'INFO',warn:'WARN',error:'ERROR',success:'SUCCESS'};const div=document.createElement('div');div.className='term-line';div.innerHTML=`<span class="term-ts">${ts}</span><span class="term-type-${type}">${typeMap[type]}</span><span class="term-msg">${msg}</span>`;tb.appendChild(div);tb.scrollTop=tb.scrollHeight;if(tb.children.length>50)tb.removeChild(tb.firstChild);}
+async function api(path,method='GET',body=null){const opts={method,headers:{'Content-Type':'application/json'}};if(body)opts.body=JSON.stringify(body);const r=await fetch(path,opts);return r.json();}
+function animateCount(el,target){const current=parseInt(el.textContent)||0;if(current===target)return;const step=target>current?1:-1;const timer=setInterval(()=>{const now=parseInt(el.textContent)||0;if(now===target){clearInterval(timer);return;}el.textContent=now+step;},40);}
+async function loadStats(){try{const s=await api('/stats');animateCount(document.getElementById('s-total'),s.total_passports||0);animateCount(document.getElementById('s-actions'),s.total_actions||0);animateCount(document.getElementById('s-revoked'),s.revoked||0);animateCount(document.getElementById('s-denied'),s.denied_actions||0);}catch(e){}}
+async function issuePassport(){const name=document.getElementById('agent-name').value.trim();if(!name){document.getElementById('agent-name').focus();return;}termLog(`Issuing passport: ${name}`,'info');try{const d=await api('/passport/issue','POST',{agent_name:name,agent_type:document.getElementById('agent-type').value,trust_level:document.getElementById('trust-level').value});document.getElementById('toast-token').textContent=d.token;document.getElementById('toast-agent').textContent='🤖 '+d.agent_name;document.getElementById('toast-trust').textContent='🔐 '+d.trust_level;document.getElementById('issued-toast').classList.add('show');termLog(`Passport issued: ${d.agent_name} [${d.trust_level}]`,'success');loadPassports();loadStats();}catch(e){termLog('Failed: '+e.message,'error');}}
+const agentEmoji={healing:'🔧',monitor:'👁️',scaler:'📈',rollback:'↩️'};
+async function loadPassports(){try{const list=await api('/passports');const el=document.getElementById('passport-list');if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No agents yet</div>';return;}el.innerHTML=list.map(p=>`<div class="p-card ${p.revoked?'is-revoked':''}"><div class="p-avatar">${agentEmoji[p.agent_type]||'🤖'}</div><div class="p-info"><div class="p-name">${p.agent_name}</div><div class="p-meta">${p.id.toString().slice(0,16)}... · ${new Date(p.issued_at).toLocaleTimeString()}</div></div><span class="trust-tag t-${p.trust_level}">${p.trust_level}</span>${!p.revoked?`<button class="btn-revoke" onclick="revokePassport('${p.id}','${p.agent_name}')">REVOKE</button>`:'<span class="revoked-label">REVOKED</span>'}</div>`).join('');}catch(e){}}
+async function revokePassport(id,name){await api('/passport/revoke/'+id,'POST');termLog(`Passport REVOKED: ${name}`,'warn');loadPassports();loadStats();}
+async function fireChaos(type){try{const e=await api('/chaos/simulate','POST',{type});const banner=document.getElementById('threat-banner');document.getElementById('threat-title').textContent=`⚡ CHAOS: ${e.chaos_event.toUpperCase().replace(/_/g,' ')}`;document.getElementById('threat-body').textContent=`Severity: ${e.severity} · Affected: ${e.affected_service} · Required: ${e.required_action} · ${new Date(e.timestamp).toLocaleTimeString()}`;banner.classList.add('active');termLog(`CHAOS: ${type} → ${e.affected_service} [${e.severity}]`,'error');setTimeout(()=>banner.classList.remove('active'),10000);}catch(e){}}
+let lastAuditId=0;
+async function loadAudit(){try{const logs=await api('/audit/log');const el=document.getElementById('audit-list');if(!logs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📡</div>Awaiting events...</div>';return;}if(logs.length>0&&logs[0].id!==lastAuditId){const newLogs=logs.filter(l=>l.id>lastAuditId);newLogs.reverse().forEach(l=>{const ok=!l.result.includes('DENIED');termLog(`${l.agent_name} → ${l.action}: ${ok?'SUCCESS':'DENIED'}`,ok?'success':'warn');});if(logs[0].id)lastAuditId=logs[0].id;}el.innerHTML=logs.map(l=>{const ok=!l.result.includes('DENIED');return`<div class="a-row ${ok?'ok':'no'}"><div class="a-icon">${ok?'✅':'❌'}</div><div class="a-body"><div class="a-main">${l.agent_name} → <em>${l.action}</em> on ${l.target}</div><div class="a-sub">${l.result}</div></div><div class="a-time">${new Date(l.timestamp).toLocaleTimeString()}</div></div>`;}).join('');}catch(e){}}
+loadStats();loadPassports();loadAudit();
+setInterval(()=>{loadStats();loadAudit();loadPassports();},3000);
+</script>
+</body>
+</html>

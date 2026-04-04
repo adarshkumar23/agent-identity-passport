@@ -1,5 +1,4 @@
 import os
-
 from peewee import DatabaseProxy, Model, PostgresqlDatabase
 
 db = DatabaseProxy()
@@ -12,11 +11,11 @@ class BaseModel(Model):
 
 def init_db(app):
     database = PostgresqlDatabase(
-        os.environ.get("DATABASE_NAME", "hackathon_db"),
+        os.environ.get("DATABASE_NAME", "passport_db"),
         host=os.environ.get("DATABASE_HOST", "localhost"),
         port=int(os.environ.get("DATABASE_PORT", 5432)),
-        user=os.environ.get("DATABASE_USER", "postgres"),
-        password=os.environ.get("DATABASE_PASSWORD", "postgres"),
+        user=os.environ.get("DATABASE_USER", "passport"),
+        password=os.environ.get("DATABASE_PASSWORD", "passport123"),
     )
     db.initialize(database)
 

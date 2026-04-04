@@ -12,31 +12,27 @@ body{background:var(--void);color:var(--text);font-family:'Syne',sans-serif;min-
 #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5;}
 body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:1;}
 .app{position:relative;z-index:2;}
-/* HEADER */
 .header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:16px 32px;border-bottom:1px solid var(--border);background:rgba(0,240,255,0.02);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
 .brand{display:flex;align-items:center;gap:14px;}
 .brand-mark{width:48px;height:48px;border:1.5px solid var(--cyan);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--glow-cyan);}
 .brand-info h1{font-size:19px;font-weight:800;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .brand-info p{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
 .nav{display:flex;gap:6px;}
-.nav-btn{padding:6px 14px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.8px;}
-.nav-btn:hover,.nav-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.05);}
+.nav-btn{padding:6px 14px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;}
+.nav-btn:hover{border-color:var(--cyan);color:var(--cyan);}
 .header-right{display:flex;align-items:center;gap:12px;}
 .status-chip{display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:100px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);font-size:10px;font-weight:700;color:var(--green);letter-spacing:1px;font-family:'IBM Plex Mono',monospace;}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
 @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
 .clock{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
-/* TABS */
-.tabs{display:flex;gap:2px;padding:16px 32px 0;border-bottom:1px solid var(--border);}
-.tab{padding:10px 20px;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all 0.2s;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.5px;}
+.tabs{display:flex;gap:2px;padding:0 32px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.2);}
+.tab{padding:12px 20px;font-size:11px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all 0.2s;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.5px;}
 .tab:hover{color:var(--text);}
 .tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
-/* PAGES */
 .page{display:none;padding:24px 32px;flex-direction:column;gap:20px;}
 .page.active{display:flex;}
-/* STATS */
-.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
-.stat{padding:18px 20px;background:var(--glass);border:1px solid var(--border);border-radius:14px;position:relative;overflow:hidden;transition:all 0.3s;cursor:default;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.stat{padding:18px 20px;background:var(--glass);border:1px solid var(--border);border-radius:14px;position:relative;overflow:hidden;transition:all 0.3s;}
 .stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity 0.3s;}
 .stat:hover{transform:translateY(-2px);}
 .stat:hover::before{opacity:1;}
@@ -44,28 +40,20 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .stat.c2::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
 .stat.c3::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
 .stat.c4::before{background:linear-gradient(90deg,transparent,var(--amber),transparent);}
-.stat.c5::before{background:linear-gradient(90deg,transparent,var(--violet),transparent);}
-.stat.c6::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
 .stat:hover.c1{box-shadow:var(--glow-cyan);}
 .stat:hover.c2{box-shadow:var(--glow-green);}
 .stat:hover.c3{box-shadow:var(--glow-red);}
 .stat:hover.c4{box-shadow:0 0 30px rgba(245,158,11,0.25);}
-.stat:hover.c5{box-shadow:var(--glow-violet);}
-.stat:hover.c6{box-shadow:var(--glow-green);}
 .stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
 .stat-val{font-size:36px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1;}
 .stat.c1 .stat-val{color:var(--cyan);}
 .stat.c2 .stat-val{color:var(--green);}
 .stat.c3 .stat-val{color:var(--red);}
 .stat.c4 .stat-val{color:var(--amber);}
-.stat.c5 .stat-val{color:#a78bfa;}
-.stat.c6 .stat-val{color:var(--green);}
 .stat-sub{font-size:10px;color:var(--muted);margin-top:4px;font-family:'IBM Plex Mono',monospace;}
-/* GRID */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
-/* PANEL */
 .panel{background:var(--glass);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.panel:hover{border-color:var(--border2);}
 .panel-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(0,240,255,0.015);}
 .panel-title{font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;}
 .picon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;}
@@ -76,7 +64,6 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .pi-amber{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);}
 .pbadge{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:100px;border:1px solid var(--border);color:var(--muted);}
 .panel-body{padding:18px;}
-/* CHAOS */
 .chaos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .cc{padding:14px;border-radius:10px;border:1px solid;cursor:pointer;transition:all 0.2s;text-align:left;background:transparent;font-family:'Syne',sans-serif;position:relative;overflow:hidden;}
 .cc::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;}
@@ -102,25 +89,22 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .s-high{background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.3);}
 .s-med{background:rgba(124,58,237,0.15);color:#c4b5fd;border:1px solid rgba(124,58,237,0.3);}
 .s-low{background:rgba(0,240,255,0.1);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
-/* AUTO HEAL BTN */
-.btn-auto{width:100%;margin-top:12px;padding:11px;border-radius:9px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);color:var(--green);font-size:12px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+.btn-auto{width:100%;margin-top:12px;padding:11px;border-radius:9px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);color:var(--green);font-size:12px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;}
 .btn-auto:hover{background:rgba(0,229,160,0.12);box-shadow:var(--glow-green);transform:translateY(-1px);}
-/* FORM */
 .field{margin-bottom:12px;}
 .flabel{display:block;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
 .finput,.fselect{width:100%;padding:10px 13px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:'Syne',sans-serif;outline:none;transition:all 0.2s;}
 .finput::placeholder{color:var(--muted);}
 .finput:focus,.fselect:focus{border-color:rgba(0,240,255,0.4);background:rgba(0,240,255,0.03);}
 .fselect option{background:#071018;}
-.btn-issue{width:100%;padding:12px;border-radius:9px;border:1px solid rgba(0,240,255,0.25);background:linear-gradient(135deg,rgba(0,240,255,0.1),rgba(124,58,237,0.15));color:var(--cyan);font-size:13px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.btn-issue{width:100%;padding:12px;border-radius:9px;border:1px solid rgba(0,240,255,0.25);background:linear-gradient(135deg,rgba(0,240,255,0.1),rgba(124,58,237,0.15));color:var(--cyan);font-size:13px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;}
 .btn-issue:hover{border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);transform:translateY(-1px);}
 .toast{display:none;margin-top:12px;padding:12px;border-radius:9px;border:1px solid rgba(0,229,160,0.25);background:rgba(0,229,160,0.04);}
 .toast.show{display:block;animation:fadeUp 0.3s ease;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
 .toast-lbl{font-size:9px;color:var(--green);font-weight:700;letter-spacing:1px;margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
 .toast-token{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);word-break:break-all;line-height:1.6;background:rgba(0,0,0,0.3);padding:7px;border-radius:6px;}
-/* PASSPORT LIST */
-.plist{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;}
+.plist{display:flex;flex-direction:column;gap:7px;max-height:400px;overflow-y:auto;}
 .pcard{display:flex;align-items:center;gap:10px;padding:10px 13px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:9px;transition:all 0.2s;}
 .pcard:hover{border-color:var(--border2);}
 .pcard.revoked{opacity:0.35;}
@@ -128,16 +112,18 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .pinfo{flex:1;min-width:0;}
 .pname{font-size:12px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .pmeta{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
-.pexpiry{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:100px;margin-right:6px;}
+.pexpiry{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:100px;margin-right:6px;flex-shrink:0;}
 .exp-ok{background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.2);}
 .exp-warn{background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+.exp-down{background:rgba(255,59,92,0.1);color:var(--red);border:1px solid rgba(255,59,92,0.2);}
 .ttag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;font-family:'IBM Plex Mono',monospace;margin-right:6px;flex-shrink:0;}
 .tH{background:rgba(255,59,92,0.1);color:#ff8fa3;border:1px solid rgba(255,59,92,0.25);}
 .tM{background:rgba(245,158,11,0.1);color:#fcd34d;border:1px solid rgba(245,158,11,0.25);}
 .tL{background:rgba(0,240,255,0.08);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
 .btn-rev{padding:3px 9px;border-radius:6px;border:1px solid rgba(255,59,92,0.3);background:rgba(255,59,92,0.08);color:#ff8fa3;font-size:9px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
 .btn-rev:hover{background:rgba(255,59,92,0.2);}
-/* AUDIT */
+.btn-cyan{padding:3px 9px;border-radius:6px;border:1px solid rgba(0,240,255,0.3);background:rgba(0,240,255,0.05);color:#a5f3fc;font-size:9px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+.btn-cyan:hover{background:rgba(0,240,255,0.15);}
 .alist{display:flex;flex-direction:column;gap:5px;max-height:300px;overflow-y:auto;}
 .arow{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:8px;background:rgba(0,0,0,0.25);border-left:2px solid transparent;animation:slideIn 0.3s ease;}
 @keyframes slideIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
@@ -147,36 +133,33 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .abody{flex:1;min-width:0;}
 .amain{font-size:11px;font-weight:600;margin-bottom:1px;}
 .amain em{font-style:normal;color:var(--cyan);}
-.asub{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.asub{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;overflow:hidden;text-overflow:ellipsis;}
 .atime{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
-/* INCIDENT TIMELINE */
-.ilist{display:flex;flex-direction:column;gap:10px;max-height:500px;overflow-y:auto;}
-.icard{padding:16px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,0.3);position:relative;overflow:hidden;}
+.ilist{display:flex;flex-direction:column;gap:10px;max-height:600px;overflow-y:auto;}
+.icard{padding:16px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,0.3);}
 .icard.DETECTED{border-left:3px solid var(--amber);}
 .icard.DISPATCHED{border-left:3px solid var(--cyan);}
 .icard.RESOLVED{border-left:3px solid var(--green);}
 .icard.FAILED{border-left:3px solid var(--red);}
 .icard-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 .icard-title{font-size:13px;font-weight:700;}
-.istatus{font-size:9px;font-weight:700;padding:3px 10px;border-radius:100px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.5px;}
+.istatus{font-size:9px;font-weight:700;padding:3px 10px;border-radius:100px;font-family:'IBM Plex Mono',monospace;}
 .is-DETECTED{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.3);}
 .is-DISPATCHED{background:rgba(0,240,255,0.1);color:var(--cyan);border:1px solid rgba(0,240,255,0.2);}
 .is-RESOLVED{background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.2);}
 .is-FAILED{background:rgba(255,59,92,0.15);color:var(--red);border:1px solid rgba(255,59,92,0.3);}
 .itimeline{display:flex;align-items:center;gap:6px;margin-top:10px;}
 .tstep{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
-.tstep-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--border);background:transparent;}
+.tstep-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--border);}
 .tstep-dot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(0,229,160,0.5);}
-.tstep-dot.active{background:var(--cyan);border-color:var(--cyan);animation:pulse 1s infinite;}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,240,255,0.4);}50%{box-shadow:0 0 0 6px rgba(0,240,255,0);}}
+.tstep-dot.active{background:var(--cyan);border-color:var(--cyan);animation:pdot 1s infinite;}
+@keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(0,240,255,0.4);}50%{box-shadow:0 0 0 5px rgba(0,240,255,0);}}
 .tstep-dot.failed{background:var(--red);border-color:var(--red);}
 .tstep-lbl{font-size:8px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
 .tline{flex:1;height:1px;background:var(--border);margin-bottom:14px;}
 .tline.done{background:var(--green);}
-.imeta{display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
-.imeta span{display:flex;align-items:center;gap:4px;}
+.imeta{display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-wrap:wrap;}
 .resolve-time{font-size:11px;font-weight:700;color:var(--green);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
-/* REPUTATION */
 .replist{display:flex;flex-direction:column;gap:8px;}
 .repcard{padding:14px;border-radius:11px;border:1px solid var(--border);background:rgba(0,0,0,0.3);transition:all 0.2s;}
 .repcard:hover{border-color:var(--border2);}
@@ -186,18 +169,32 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .rep-score{font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace;}
 .rep-bar{height:4px;border-radius:100px;background:rgba(255,255,255,0.05);margin-bottom:8px;overflow:hidden;}
 .rep-fill{height:100%;border-radius:100px;transition:width 0.5s ease;}
-.rep-stats{display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.rep-stats{display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-wrap:wrap;}
 .blocked-badge{font-size:9px;padding:2px 8px;border-radius:100px;background:rgba(255,59,92,0.2);color:#ff8fa3;border:1px solid rgba(255,59,92,0.3);font-family:'IBM Plex Mono',monospace;}
-/* TERMINAL */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.svc-card{padding:16px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,0.3);transition:all 0.2s;cursor:pointer;}
+.svc-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.svc-card.UP{border-left:3px solid var(--green);}
+.svc-card.DOWN{border-left:3px solid var(--red);animation:alertPulse 2s infinite;}
+@keyframes alertPulse{0%,100%{box-shadow:none;}50%{box-shadow:var(--glow-red);}}
+.svc-card.UNKNOWN{border-left:3px solid var(--muted);}
+.svc-status{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;font-family:'IBM Plex Mono',monospace;display:inline-block;margin-bottom:8px;}
+.svc-UP{background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.2);}
+.svc-DOWN{background:rgba(255,59,92,0.15);color:var(--red);border:1px solid rgba(255,59,92,0.3);}
+.svc-UNKNOWN{background:rgba(100,116,139,0.15);color:var(--muted);border:1px solid rgba(100,116,139,0.3);}
+.svc-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.svc-url{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.svc-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.add-svc-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-bottom:16px;}
 .terminal{background:rgba(0,0,0,0.6);border-radius:12px;border:1px solid rgba(0,240,255,0.1);overflow:hidden;}
 .term-bar{padding:9px 14px;background:rgba(0,240,255,0.03);border-bottom:1px solid rgba(0,240,255,0.08);display:flex;align-items:center;gap:7px;}
 .tdot{width:9px;height:9px;border-radius:50%;}
 .td1{background:rgba(255,59,92,0.7);}
 .td2{background:rgba(245,158,11,0.7);}
 .td3{background:rgba(0,229,160,0.7);}
-.term-title-lbl{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-left:6px;}
-.term-body{padding:12px;max-height:160px;overflow-y:auto;}
-.tline{font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.9;display:flex;gap:10px;}
+.term-lbl{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-left:6px;}
+.term-body{padding:12px;max-height:150px;overflow-y:auto;}
+.tline-log{font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.9;display:flex;gap:10px;}
 .tts{color:var(--muted);flex-shrink:0;}
 .ti{color:var(--cyan);}
 .tw{color:var(--amber);}
@@ -205,31 +202,34 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
 .ts{color:var(--green);}
 .tm{color:rgba(204,232,240,0.65);}
 .tcursor{display:inline-block;width:6px;height:11px;background:var(--cyan);animation:blink 1s steps(1) infinite;}
-/* SCROLLBAR */
 ::-webkit-scrollbar{width:3px;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.12);border-radius:2px;}
 .empty{text-align:center;padding:30px;color:var(--muted);font-size:11px;font-family:'IBM Plex Mono',monospace;}
 .empty-icon{font-size:24px;margin-bottom:8px;opacity:0.4;}
-.btn-sm{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:9px;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;}
+.btn-sm{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:9px;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;}
 .btn-sm:hover{border-color:var(--cyan);color:var(--cyan);}
-@media(max-width:1100px){.stats-row{grid-template-columns:repeat(3,1fr);}.grid2{grid-template-columns:1fr;}}
+.policy-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.policy-card{padding:14px;border-radius:11px;border:1px solid var(--border);background:rgba(0,0,0,0.3);}
+.policy-name{font-size:13px;font-weight:700;margin-bottom:8px;color:var(--cyan);}
+.policy-rule{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;line-height:1.8;}
+.policy-rule span{color:var(--text);}
+@media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr);}.grid2{grid-template-columns:1fr;}.svc-grid{grid-template-columns:1fr 1fr;}}
 </style>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
 <div class="app">
+
 <header class="header">
   <div class="brand">
     <div class="brand-mark">🛂</div>
     <div class="brand-info"><h1>Agent Identity Passport</h1><p>// PRODUCTION TRUST FRAMEWORK v2.0</p></div>
   </div>
   <nav class="nav">
-    <button class="nav-btn active" onclick="showTab('dashboard',this)">Dashboard</button>
-    <button class="nav-btn" onclick="showTab('incidents',this)">Incidents</button>
-    <button class="nav-btn" onclick="showTab('reputation',this)">Reputation</button>
-    <button class="nav-btn" onclick="window.open('/metrics','_blank')">Metrics</button>
     <button class="nav-btn" onclick="window.open('/health','_blank')">Health</button>
+    <button class="nav-btn" onclick="window.open('/metrics','_blank')">Metrics</button>
+    <button class="nav-btn" onclick="window.open('/docs','_blank')">API Docs</button>
   </nav>
   <div class="header-right">
     <div class="clock" id="clock">00:00:00</div>
@@ -237,45 +237,60 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
   </div>
 </header>
 
-<!-- TABS -->
 <div class="tabs">
-  <div class="tab active" onclick="showTab('dashboard',null,this)">🏠 Dashboard</div>
-  <div class="tab" onclick="showTab('incidents',null,this)">🔥 Incidents</div>
-  <div class="tab" onclick="showTab('reputation',null,this)">🏆 Reputation</div>
-  <div class="tab" onclick="showTab('passports',null,this)">🪪 Passports</div>
+  <div class="tab active" onclick="showTab('dashboard',this)">🏠 Dashboard</div>
+  <div class="tab" onclick="showTab('services',this)">🌐 Services</div>
+  <div class="tab" onclick="showTab('incidents',this)">🔥 Incidents</div>
+  <div class="tab" onclick="showTab('reputation',this)">🏆 Reputation</div>
+  <div class="tab" onclick="showTab('passports',this)">🪪 Passports</div>
+  <div class="tab" onclick="showTab('policies',this)">🔐 Policies</div>
 </div>
 
-<!-- DASHBOARD PAGE -->
+<!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
   <div class="stats-row">
-    <div class="stat c1"><div class="stat-lbl">Passports</div><div class="stat-val" id="s1">0</div><div class="stat-sub">issued</div></div>
-    <div class="stat c2"><div class="stat-lbl">Actions</div><div class="stat-val" id="s2">0</div><div class="stat-sub">executed</div></div>
+    <div class="stat c1"><div class="stat-lbl">Passports Issued</div><div class="stat-val" id="s1">0</div><div class="stat-sub">all time</div></div>
+    <div class="stat c2"><div class="stat-lbl">Actions Executed</div><div class="stat-val" id="s2">0</div><div class="stat-sub">agent ops</div></div>
     <div class="stat c3"><div class="stat-lbl">Revoked</div><div class="stat-val" id="s3">0</div><div class="stat-sub">terminated</div></div>
-    <div class="stat c4"><div class="stat-lbl">Denied</div><div class="stat-val" id="s4">0</div><div class="stat-sub">blocked</div></div>
-    <div class="stat c5"><div class="stat-lbl">Incidents</div><div class="stat-val" id="s5">0</div><div class="stat-sub">total</div></div>
-    <div class="stat c6"><div class="stat-lbl">Resolved</div><div class="stat-val" id="s6">0</div><div class="stat-sub">auto-healed</div></div>
+    <div class="stat c4"><div class="stat-lbl">Incidents</div><div class="stat-val" id="s4">0</div><div class="stat-sub">total fired</div></div>
   </div>
   <div class="grid2">
     <div class="panel">
-      <div class="panel-head"><div class="panel-title"><div class="picon pi-red">🔥</div>Chaos Simulator</div><span class="pbadge">4 EVENTS</span></div>
+      <div class="panel-head"><div class="panel-title"><div class="picon pi-red">🔥</div>Chaos Simulator</div><span class="pbadge">4 SCENARIOS</span></div>
       <div class="panel-body">
         <div class="chaos-grid">
           <button class="cc cr" onclick="fireChaos('service_down')"><span class="cc-emoji">💥</span><div class="cc-name">Service Down</div><div class="cc-desc">api-gateway offline</div><span class="sev-tag s-crit">● CRITICAL</span></button>
-          <button class="cc ca" onclick="fireChaos('bad_deploy')"><span class="cc-emoji">🚨</span><div class="cc-name">Bad Deploy</div><div class="cc-desc">broken release pushed</div><span class="sev-tag s-high">● HIGH</span></button>
-          <button class="cc cv" onclick="fireChaos('memory_leak')"><span class="cc-emoji">🧠</span><div class="cc-name">Memory Leak</div><div class="cc-desc">worker-pod degrading</div><span class="sev-tag s-med">● MEDIUM</span></button>
+          <button class="cc ca" onclick="fireChaos('bad_deploy')"><span class="cc-emoji">🚨</span><div class="cc-name">Bad Deploy</div><div class="cc-desc">broken release</div><span class="sev-tag s-high">● HIGH</span></button>
+          <button class="cc cv" onclick="fireChaos('memory_leak')"><span class="cc-emoji">🧠</span><div class="cc-name">Memory Leak</div><div class="cc-desc">worker degrading</div><span class="sev-tag s-med">● MEDIUM</span></button>
           <button class="cc cb" onclick="fireChaos('cache_miss')"><span class="cc-emoji">📦</span><div class="cc-name">Cache Miss</div><div class="cc-desc">redis miss storm</div><span class="sev-tag s-low">● LOW</span></button>
         </div>
         <button class="btn-auto" onclick="autoHeal()">⚡ AUTO-HEAL — Fire & Resolve Automatically</button>
       </div>
     </div>
     <div class="panel">
-      <div class="panel-head"><div class="panel-title"><div class="picon pi-cyan">🆕</div>Issue Passport</div><span class="pbadge">JWT · SIGNED</span></div>
+      <div class="panel-head"><div class="panel-title"><div class="picon pi-cyan">🆕</div>Issue Agent Passport</div><span class="pbadge">JWT · SIGNED</span></div>
       <div class="panel-body">
         <div class="field"><label class="flabel">Agent Name</label><input class="finput" id="aname" placeholder="e.g. RecoveryBot-1"/></div>
-        <div class="field"><label class="flabel">Agent Type</label><select class="fselect" id="atype"><option value="healing">🔧 Healing Agent</option><option value="monitor">👁 Monitor Agent</option><option value="scaler">📈 Scaler Agent</option><option value="rollback">↩ Rollback Agent</option></select></div>
-        <div class="field"><label class="flabel">Trust Level</label><select class="fselect" id="atrust"><option value="HIGH">🔴 HIGH — Full access</option><option value="MEDIUM">🟡 MEDIUM — Limited</option><option value="LOW">🔵 LOW — Read only</option></select></div>
+        <div class="field"><label class="flabel">Agent Type</label>
+          <select class="fselect" id="atype">
+            <option value="healing">🔧 Healing Agent</option>
+            <option value="monitor">👁 Monitor Agent</option>
+            <option value="scaler">📈 Scaler Agent</option>
+            <option value="rollback">↩ Rollback Agent</option>
+          </select>
+        </div>
+        <div class="field"><label class="flabel">Trust Level</label>
+          <select class="fselect" id="atrust">
+            <option value="HIGH">🔴 HIGH — Full access</option>
+            <option value="MEDIUM">🟡 MEDIUM — Limited</option>
+            <option value="LOW">🔵 LOW — Read only</option>
+          </select>
+        </div>
         <button class="btn-issue" onclick="issuePassport()">⬡ ISSUE PASSPORT</button>
-        <div class="toast" id="toast"><div class="toast-lbl">✓ PASSPORT ISSUED</div><div class="toast-token" id="toast-token"></div></div>
+        <div class="toast" id="toast">
+          <div class="toast-lbl">✓ PASSPORT ISSUED</div>
+          <div class="toast-token" id="toast-token"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -284,23 +299,48 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
     <div class="panel-body"><div class="alist" id="audit-list"><div class="empty"><div class="empty-icon">📡</div>Awaiting events...</div></div></div>
   </div>
   <div class="terminal">
-    <div class="term-bar"><div class="tdot td1"></div><div class="tdot td2"></div><div class="tdot td3"></div><div class="term-title-lbl">agent-passport-service — live log</div></div>
+    <div class="term-bar"><div class="tdot td1"></div><div class="tdot td2"></div><div class="tdot td3"></div><div class="term-lbl">agent-passport-service — live log</div></div>
     <div class="term-body" id="term-body">
-      <div class="tline"><span class="tts">00:00:00</span><span class="ts">SUCCESS</span><span class="tm">Agent Identity Passport v2.0 initialized</span></div>
-      <div class="tline"><span class="tts">00:00:00</span><span class="ti">INFO</span><span class="tm">Auto-healing pipeline active · Reputation scoring enabled<span class="tcursor"></span></span></div>
+      <div class="tline-log"><span class="tts">00:00:00</span><span class="ts">SUCCESS</span><span class="tm">Agent Identity Passport v2.0 initialized</span></div>
+      <div class="tline-log"><span class="tts">00:00:00</span><span class="ti">INFO</span><span class="tm">WebSocket · Policy Engine · Service Monitor · Multi-tenant<span class="tcursor"></span></span></div>
     </div>
   </div>
 </div>
 
-<!-- INCIDENTS PAGE -->
-<div class="page" id="page-incidents">
+<!-- SERVICES -->
+<div class="page" id="page-services">
   <div class="panel">
-    <div class="panel-head"><div class="panel-title"><div class="picon pi-red">🔥</div>Incident Timeline</div><button class="btn-sm" onclick="loadIncidents()">↻ REFRESH</button></div>
-    <div class="panel-body"><div class="ilist" id="incident-list"><div class="empty"><div class="empty-icon">🔥</div>No incidents yet — fire some chaos!</div></div></div>
+    <div class="panel-head">
+      <div class="panel-title"><div class="picon pi-green">🌐</div>Service Monitor</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" onclick="checkAll()">⚡ CHECK ALL</button>
+        <button class="btn-sm" onclick="toggleAddSvc()">+ ADD SERVICE</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="add-svc-form" style="display:none;margin-bottom:16px;">
+        <div class="add-svc-form">
+          <input class="finput" id="svc-name" placeholder="Service name"/>
+          <input class="finput" id="svc-url" placeholder="https://example.com"/>
+          <button class="btn-issue" style="white-space:nowrap;padding:10px 16px" onclick="addService()">ADD</button>
+        </div>
+      </div>
+      <div class="svc-grid" id="svc-grid">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">🌐</div>Loading services...</div>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- REPUTATION PAGE -->
+<!-- INCIDENTS -->
+<div class="page" id="page-incidents">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><div class="picon pi-red">🔥</div>Incident Timeline</div><button class="btn-sm" onclick="loadIncidents()">↻ REFRESH</button></div>
+    <div class="panel-body"><div class="ilist" id="incident-list"><div class="empty"><div class="empty-icon">🔥</div>No incidents yet</div></div></div>
+  </div>
+</div>
+
+<!-- REPUTATION -->
 <div class="page" id="page-reputation">
   <div class="panel">
     <div class="panel-head"><div class="panel-title"><div class="picon pi-amber">🏆</div>Agent Reputation Leaderboard</div><button class="btn-sm" onclick="loadReputation()">↻ REFRESH</button></div>
@@ -308,11 +348,23 @@ body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradie
   </div>
 </div>
 
-<!-- PASSPORTS PAGE -->
+<!-- PASSPORTS -->
 <div class="page" id="page-passports">
   <div class="panel">
     <div class="panel-head"><div class="panel-title"><div class="picon pi-violet">🪪</div>All Passports</div><button class="btn-sm" onclick="loadPassports()">↻ REFRESH</button></div>
     <div class="panel-body"><div class="plist" id="passport-list"><div class="empty"><div class="empty-icon">🤖</div>No passports yet</div></div></div>
+  </div>
+</div>
+
+<!-- POLICIES -->
+<div class="page" id="page-policies">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><div class="picon pi-violet">🔐</div>Policy Engine</div><span class="pbadge">ACTIVE</span></div>
+    <div class="panel-body">
+      <div class="policy-grid" id="policy-list">
+        <div class="empty" style="grid-column:1/-1"><div class="empty-icon">🔐</div>Loading policies...</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -327,20 +379,19 @@ class P{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.r
 function init(){parts=Array.from({length:100},()=>new P());}
 function draw(){ctx.clearRect(0,0,W,H);for(let i=0;i<parts.length;i++){for(let j=i+1;j<parts.length;j++){const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<90){ctx.beginPath();ctx.moveTo(parts[i].x,parts[i].y);ctx.lineTo(parts[j].x,parts[j].y);ctx.strokeStyle=`rgba(0,240,255,${0.03*(1-d/90)})`;ctx.lineWidth=0.4;ctx.stroke();}}}parts.forEach(p=>{p.update();p.draw();});requestAnimationFrame(draw);}
 window.addEventListener('resize',()=>{resize();init();});resize();init();draw();
-
-// CLOCK
 setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false}),1000);
 
 // TABS
-function showTab(name,navBtn,tabEl){
+function showTab(name,el){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
-  if(tabEl)tabEl.classList.add('active');
+  if(el)el.classList.add('active');
   if(name==='incidents')loadIncidents();
   if(name==='reputation')loadReputation();
   if(name==='passports')loadPassports();
+  if(name==='services')loadServices();
+  if(name==='policies')loadPolicies();
 }
 
 // TERMINAL
@@ -349,42 +400,34 @@ function tlog(msg,type='i'){
   const ts=new Date().toLocaleTimeString('en-US',{hour12:false});
   const m={i:'ti',w:'tw',e:'te',s:'ts'};
   const l={i:'INFO',w:'WARN',e:'ERROR',s:'SUCCESS'};
-  const d=document.createElement('div');
-  d.className='tline';
+  const d=document.createElement('div');d.className='tline-log';
   d.innerHTML=`<span class="tts">${ts}</span><span class="${m[type]}">${l[type]}</span><span class="tm">${msg}</span>`;
   tb.appendChild(d);tb.scrollTop=tb.scrollHeight;
-  if(tb.children.length>60)tb.removeChild(tb.firstChild);
+  if(tb.children.length>80)tb.removeChild(tb.firstChild);
 }
 
-// API
 async function api(path,method='GET',body=null){
   const o={method,headers:{'Content-Type':'application/json'}};
   if(body)o.body=JSON.stringify(body);
   const r=await fetch(path,o);return r.json();
 }
 
-// ANIMATE COUNT
 function anim(el,v){
-  const cur=parseInt(el.textContent)||0;
-  if(cur===v)return;
+  const cur=parseInt(el.textContent)||0;if(cur===v)return;
   const s=v>cur?1:-1;
   const t=setInterval(()=>{const n=parseInt(el.textContent)||0;if(n===v){clearInterval(t);return;}el.textContent=n+s;},50);
 }
 
-// STATS
 async function loadStats(){
   try{
     const s=await api('/stats');
     anim(document.getElementById('s1'),s.total_passports||0);
     anim(document.getElementById('s2'),s.total_actions||0);
     anim(document.getElementById('s3'),s.revoked||0);
-    anim(document.getElementById('s4'),s.denied_actions||0);
-    anim(document.getElementById('s5'),s.total_incidents||0);
-    anim(document.getElementById('s6'),s.resolved_incidents||0);
+    anim(document.getElementById('s4'),s.total_incidents||0);
   }catch(e){}
 }
 
-// ISSUE PASSPORT
 async function issuePassport(){
   const name=document.getElementById('aname').value.trim();
   if(!name)return;
@@ -396,44 +439,39 @@ async function issuePassport(){
       trust_level:document.getElementById('atrust').value
     });
     if(d.error){tlog(`BLOCKED: ${d.error}`,'e');return;}
-    document.getElementById('toast-token').textContent=d.token.slice(0,60)+'...';
+    document.getElementById('toast-token').textContent=d.token.slice(0,80)+'...';
     document.getElementById('toast').classList.add('show');
-    tlog(`Passport issued: ${d.agent_name} [${d.trust_level}] expires: ${new Date(d.expires_at).toLocaleTimeString()}`,'s');
+    tlog(`Passport issued: ${d.agent_name} [${d.trust_level}]`,'s');
     loadStats();
   }catch(e){tlog('Error: '+e.message,'e');}
 }
 
-// CHAOS
 async function fireChaos(type){
   try{
     const e=await api('/chaos/simulate','POST',{type});
-    tlog(`CHAOS FIRED: ${type.toUpperCase()} → ${e.affected_service} [${e.severity}]`,'e');
-    loadStats();loadIncidents();
-    setTimeout(()=>loadIncidents(),2000);
+    tlog(`CHAOS: ${type} → ${e.affected_service} [${e.severity}]`,'e');
+    loadStats();setTimeout(()=>loadIncidents(),500);
   }catch(e){}
 }
 
-// AUTO HEAL
 async function autoHeal(){
   const types=['service_down','bad_deploy','memory_leak','cache_miss'];
   const type=types[Math.floor(Math.random()*types.length)];
   tlog(`AUTO-HEAL triggered: ${type}`,'i');
   try{
     const r=await api('/chaos/auto-heal','POST',{type});
-    tlog(`AUTO-HEALED in ${r.resolution_time_ms}ms: ${r.action_taken} on ${r.affected_service}`,'s');
-    loadStats();
-    setTimeout(()=>loadIncidents(),500);
-  }catch(e){tlog('Auto-heal error: '+e.message,'e');}
+    tlog(`RESOLVED in ${r.resolution_time_ms}ms: ${r.action_taken} on ${r.affected_service}`,'s');
+    loadStats();setTimeout(()=>loadIncidents(),300);
+  }catch(e){tlog('Error: '+e.message,'e');}
 }
 
-// AUDIT
 let lastId=0;
 async function loadAudit(){
   try{
     const logs=await api('/audit/log');
     const el=document.getElementById('audit-list');
     if(!logs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📡</div>Awaiting events...</div>';return;}
-    if(logs[0]?.id && logs[0].id!==lastId){
+    if(logs[0]?.id&&logs[0].id!==lastId){
       logs.filter(l=>l.id>lastId).reverse().forEach(l=>{
         const ok=!l.result.includes('DENIED');
         tlog(`${l.agent_name} → ${l.action} on ${l.target}: ${ok?'SUCCESS':'DENIED'}`,ok?'s':'w');
@@ -451,7 +489,6 @@ async function loadAudit(){
   }catch(e){}
 }
 
-// PASSPORTS
 async function loadPassports(){
   try{
     const list=await api('/passports');
@@ -459,12 +496,11 @@ async function loadPassports(){
     if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No passports yet</div>';return;}
     const emoji={healing:'🔧',monitor:'👁️',scaler:'📈',rollback:'↩️'};
     el.innerHTML=list.map(p=>{
-      const exp=new Date(p.expires_at);
-      const expired=new Date()>exp;
+      const expired=new Date()>new Date(p.expires_at);
       return`<div class="pcard ${p.revoked?'revoked':''}">
         <div class="pavatar">${emoji[p.agent_type]||'🤖'}</div>
-        <div class="pinfo"><div class="pname">${p.agent_name}</div><div class="pmeta">${p.id.toString().slice(0,14)}...</div></div>
-        <span class="pexpiry ${expired||p.revoked?'exp-warn':'exp-ok'}">${p.revoked?'REVOKED':expired?'EXPIRED':'ACTIVE'}</span>
+        <div class="pinfo"><div class="pname">${p.agent_name}</div><div class="pmeta">${String(p.id).slice(0,16)}...</div></div>
+        <span class="pexpiry ${p.revoked?'exp-down':expired?'exp-warn':'exp-ok'}">${p.revoked?'REVOKED':expired?'EXPIRED':'ACTIVE'}</span>
         <span class="ttag t${p.trust_level[0]}">${p.trust_level}</span>
         ${!p.revoked?`<button class="btn-rev" onclick="revoke('${p.id}','${p.agent_name}')">REVOKE</button>`:''}
       </div>`;
@@ -474,11 +510,9 @@ async function loadPassports(){
 
 async function revoke(id,name){
   await api('/passport/revoke/'+id,'POST');
-  tlog(`Passport REVOKED: ${name}`,'w');
-  loadPassports();loadStats();
+  tlog(`REVOKED: ${name}`,'w');loadPassports();loadStats();
 }
 
-// INCIDENTS
 async function loadIncidents(){
   try{
     const list=await api('/incidents');
@@ -497,6 +531,7 @@ async function loadIncidents(){
           <span>⚡ ${inc.required_action}</span>
           ${inc.agent_name?`<span>🤖 ${inc.agent_name}</span>`:''}
           <span>🕐 ${new Date(inc.detected_at).toLocaleTimeString()}</span>
+          <span>⚠️ ${inc.severity}</span>
         </div>
         <div class="itimeline">
           <div class="tstep"><div class="tstep-dot ${idx>=0?'done':''}"></div><div class="tstep-lbl">DETECTED</div></div>
@@ -511,12 +546,11 @@ async function loadIncidents(){
   }catch(e){}
 }
 
-// REPUTATION
 async function loadReputation(){
   try{
     const list=await api('/reputation');
     const el=document.getElementById('rep-list');
-    if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No agents tracked yet</div>';return;}
+    if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No agents yet</div>';return;}
     el.innerHTML=list.map((r,i)=>{
       const score=r.reputation_score||100;
       const color=score>70?'var(--green)':score>40?'var(--amber)':'var(--red)';
@@ -537,9 +571,78 @@ async function loadReputation(){
   }catch(e){}
 }
 
-// AUTO REFRESH
+async function loadServices(){
+  try{
+    const list=await api('/services');
+    const el=document.getElementById('svc-grid');
+    if(!list.length){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🌐</div>No services yet — add one!</div>';return;}
+    el.innerHTML=list.map(s=>`
+      <div class="svc-card ${s.status}" onclick="checkService('${s.id}')">
+        <span class="svc-status svc-${s.status}">${s.status==='UP'?'🟢 UP':s.status==='DOWN'?'🔴 DOWN':'🟡 UNKNOWN'}</span>
+        <div class="svc-name">${s.name}</div>
+        <div class="svc-url">${s.url}</div>
+        <div class="svc-meta">
+          <span>${s.response_time_ms?s.response_time_ms+'ms':'--'}</span>
+          <span>${s.last_checked?new Date(s.last_checked).toLocaleTimeString():'never'}</span>
+        </div>
+      </div>`).join('');
+  }catch(e){}
+}
+
+function toggleAddSvc(){
+  const f=document.getElementById('add-svc-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+
+async function addService(){
+  const name=document.getElementById('svc-name').value.trim();
+  const url=document.getElementById('svc-url').value.trim();
+  if(!name||!url)return;
+  await api('/services','POST',{name,url});
+  tlog(`Service added: ${name} → ${url}`,'s');
+  document.getElementById('svc-name').value='';
+  document.getElementById('svc-url').value='';
+  document.getElementById('add-svc-form').style.display='none';
+  loadServices();
+}
+
+async function checkService(id){
+  tlog('Checking service...','i');
+  const r=await api('/services/'+id+'/check','POST');
+  tlog(`${r.name}: ${r.status} (${r.response_time_ms}ms)`,r.status==='UP'?'s':'e');
+  loadServices();
+}
+
+async function checkAll(){
+  tlog('Checking all services...','i');
+  const list=await api('/services/check-all','POST');
+  list.forEach(s=>tlog(`${s.name}: ${s.status} ${s.ms?'('+s.ms+'ms)':''}`,s.status==='UP'?'s':'e'));
+  loadServices();loadStats();
+}
+
+async function loadPolicies(){
+  try{
+    const list=await api('/policies');
+    const el=document.getElementById('policy-list');
+    if(!list.length){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🔐</div>No policies yet</div>';return;}
+    el.innerHTML=list.map(p=>{
+      let rules={};try{rules=JSON.parse(p.rules);}catch(e){}
+      return`<div class="policy-card">
+        <div class="policy-name">📋 ${p.name}</div>
+        ${Object.entries(rules).map(([type,r])=>`
+          <div class="policy-rule">
+            <span>${type}:</span> allow [${(r.allow||[]).join(', ')}]
+            ${r.deny?`· deny [${r.deny.join(', ')}]`:''}
+            ${r.max_per_hour?`· max ${r.max_per_hour}/hr`:''}
+          </div>`).join('')}
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
 loadStats();loadAudit();
 setInterval(()=>{loadStats();loadAudit();},3000);
+setInterval(loadServices,15000);
 </script>
 </body>
 </html>

@@ -307,7 +307,7 @@ def simulate_chaos():
     }
     t = data.get("type","service_down")
     e = events.get(t, events["service_down"])
-    inc = Incident.create(org_id=org_id, chaos_type=t, **e, status="DETECTED")
+    inc = Incident.create(org_id=org_id, chaos_type=t, severity=e["severity"], affected_service=e["affected"], required_action=e["required_action"], status="DETECTED")
     ws_emit('chaos_event', {"type": t, "incident_id": str(inc.id), **e,
                              "timestamp": datetime.utcnow().isoformat()})
     return jsonify({"chaos_event": t, **e,
@@ -326,7 +326,7 @@ def auto_heal():
         "bad_deploy":   {"severity":"HIGH",    "affected":"frontend",   "required_action":"rollback"},
     }
     e = events.get(chaos_type, events["service_down"])
-    inc = Incident.create(org_id=org_id, chaos_type=chaos_type, **e, status="DETECTED")
+    inc = Incident.create(org_id=org_id, chaos_type=chaos_type, severity=e["severity"], affected_service=e["affected"], required_action=e["required_action"], status="DETECTED")
     ws_emit('chaos_event', {"type": chaos_type, "incident_id": str(inc.id), **e})
     HEALER = {"agent_name":"AutoHealer-AI","agent_type":"healing","trust_level":"HIGH"}
     p = Passport.create(org_id=org_id, **HEALER)

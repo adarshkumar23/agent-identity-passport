@@ -4,272 +4,542 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Agent Identity Passport — Command Center</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--void:#010408;--deep:#050c14;--surface:#071018;--glass:rgba(0,240,255,0.03);--glass2:rgba(0,240,255,0.06);--border:rgba(0,240,255,0.1);--border2:rgba(0,240,255,0.2);--cyan:#00f0ff;--cyan2:#00bcd4;--violet:#7c3aed;--violet2:#a78bfa;--amber:#f59e0b;--red:#ff3b5c;--green:#00e5a0;--text:#cce8f0;--muted:#3d6273;--glow-cyan:0 0 30px rgba(0,240,255,0.25);--glow-violet:0 0 30px rgba(124,58,237,0.3);--glow-red:0 0 30px rgba(255,59,92,0.3);--glow-green:0 0 30px rgba(0,229,160,0.25);}
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--void:#010408;--deep:#050c14;--surface:#071018;--glass:rgba(0,240,255,0.03);--border:rgba(0,240,255,0.1);--border2:rgba(0,240,255,0.2);--cyan:#00f0ff;--violet:#7c3aed;--amber:#f59e0b;--red:#ff3b5c;--green:#00e5a0;--text:#cce8f0;--muted:#3d6273;--glow-cyan:0 0 30px rgba(0,240,255,0.25);--glow-violet:0 0 30px rgba(124,58,237,0.3);--glow-red:0 0 30px rgba(255,59,92,0.3);--glow-green:0 0 30px rgba(0,229,160,0.25);}
+*{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--void);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
-#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.6;}
-body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:1;}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:1;}
 .app{position:relative;z-index:2;}
-.header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:32px;padding:20px 36px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(0,240,255,0.04) 0%,transparent 100%);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
-.brand{display:flex;align-items:center;gap:16px;}
-.brand-mark{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;}
-.brand-mark::before{content:'';position:absolute;inset:0;border:1.5px solid var(--cyan);border-radius:12px;box-shadow:var(--glow-cyan),inset 0 0 20px rgba(0,240,255,0.05);}
-.brand-icon{font-size:22px;position:relative;z-index:1;}
-.brand-info h1{font-size:20px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(135deg,#fff 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.brand-info p{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
-.header-nav{display:flex;align-items:center;gap:8px;}
-.nav-pill{padding:6px 16px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:0.8px;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.2s;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
-.nav-pill:hover,.nav-pill.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.05);box-shadow:var(--glow-cyan);}
-.header-status{display:flex;align-items:center;gap:16px;}
-.status-chip{display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:100px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);font-size:11px;font-weight:700;color:var(--green);letter-spacing:1px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;box-shadow:var(--glow-green);}
-.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulseDot 2s ease-in-out infinite;}
-@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:0.5;}}
-.time-display{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);letter-spacing:1px;}
-.threat-banner{display:none;margin:16px 36px 0;padding:14px 20px;border-radius:10px;border:1px solid rgba(255,59,92,0.4);background:rgba(255,59,92,0.05);animation:threatPulse 1.5s ease-in-out infinite;align-items:center;gap:12px;}
-.threat-banner.active{display:flex;}
-@keyframes threatPulse{0%,100%{border-color:rgba(255,59,92,0.4);}50%{border-color:rgba(255,59,92,0.8);box-shadow:var(--glow-red);}}
-.threat-icon{font-size:20px;}
-.threat-text{flex:1;}
-.threat-title{font-size:13px;font-weight:700;color:var(--red);margin-bottom:2px;}
-.threat-body{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
-.threat-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;}
-.main{padding:24px 36px;display:flex;flex-direction:column;gap:20px;}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
-.stat{position:relative;overflow:hidden;padding:22px 24px;background:var(--glass);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(12px);transition:all 0.3s;}
-.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;opacity:0;transition:opacity 0.3s;}
-.stat:hover{border-color:var(--border2);transform:translateY(-3px);}
+/* HEADER */
+.header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:16px 32px;border-bottom:1px solid var(--border);background:rgba(0,240,255,0.02);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-mark{width:48px;height:48px;border:1.5px solid var(--cyan);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--glow-cyan);}
+.brand-info h1{font-size:19px;font-weight:800;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-info p{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.nav{display:flex;gap:6px;}
+.nav-btn{padding:6px 14px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.8px;}
+.nav-btn:hover,.nav-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.05);}
+.header-right{display:flex;align-items:center;gap:12px;}
+.status-chip{display:flex;align-items:center;gap:7px;padding:7px 16px;border-radius:100px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);font-size:10px;font-weight:700;color:var(--green);letter-spacing:1px;font-family:'IBM Plex Mono',monospace;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.clock{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);}
+/* TABS */
+.tabs{display:flex;gap:2px;padding:16px 32px 0;border-bottom:1px solid var(--border);}
+.tab{padding:10px 20px;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all 0.2s;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.5px;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+/* PAGES */
+.page{display:none;padding:24px 32px;flex-direction:column;gap:20px;}
+.page.active{display:flex;}
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.stat{padding:18px 20px;background:var(--glass);border:1px solid var(--border);border-radius:14px;position:relative;overflow:hidden;transition:all 0.3s;cursor:default;}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity 0.3s;}
+.stat:hover{transform:translateY(-2px);}
 .stat:hover::before{opacity:1;}
-.stat.s-cyan::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
-.stat.s-green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
-.stat.s-red::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
-.stat.s-amber::before{background:linear-gradient(90deg,transparent,var(--amber),transparent);}
-.stat:hover.s-cyan{box-shadow:var(--glow-cyan);}
-.stat:hover.s-green{box-shadow:var(--glow-green);}
-.stat:hover.s-red{box-shadow:var(--glow-red);}
-.stat:hover.s-amber{box-shadow:0 0 30px rgba(245,158,11,0.25);}
-.stat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.stat-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-family:'IBM Plex Mono',monospace;}
-.stat-icon{font-size:18px;opacity:0.7;}
-.stat-num{font-size:44px;font-weight:800;line-height:1;font-family:'IBM Plex Mono',monospace;}
-.s-cyan .stat-num{color:var(--cyan);}
-.s-green .stat-num{color:var(--green);}
-.s-red .stat-num{color:var(--red);}
-.s-amber .stat-num{color:var(--amber);}
-.stat-sub{font-size:11px;color:var(--muted);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
-.panel{background:var(--glass);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(12px);overflow:hidden;transition:border-color 0.3s;}
-.panel:hover{border-color:var(--border2);}
-.panel-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(0,240,255,0.02);}
-.panel-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;}
-.panel-title-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
-.icon-red{background:rgba(255,59,92,0.15);border:1px solid rgba(255,59,92,0.3);}
-.icon-cyan{background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.2);}
-.icon-violet{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);}
-.icon-green{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.2);}
-.panel-badge{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:4px 10px;border-radius:100px;border:1px solid var(--border);color:var(--muted);}
-.panel-body{padding:20px;}
+.stat.c1::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.stat.c2::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.stat.c3::before{background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.stat.c4::before{background:linear-gradient(90deg,transparent,var(--amber),transparent);}
+.stat.c5::before{background:linear-gradient(90deg,transparent,var(--violet),transparent);}
+.stat.c6::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.stat:hover.c1{box-shadow:var(--glow-cyan);}
+.stat:hover.c2{box-shadow:var(--glow-green);}
+.stat:hover.c3{box-shadow:var(--glow-red);}
+.stat:hover.c4{box-shadow:0 0 30px rgba(245,158,11,0.25);}
+.stat:hover.c5{box-shadow:var(--glow-violet);}
+.stat:hover.c6{box-shadow:var(--glow-green);}
+.stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.stat-val{font-size:36px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1;}
+.stat.c1 .stat-val{color:var(--cyan);}
+.stat.c2 .stat-val{color:var(--green);}
+.stat.c3 .stat-val{color:var(--red);}
+.stat.c4 .stat-val{color:var(--amber);}
+.stat.c5 .stat-val{color:#a78bfa;}
+.stat.c6 .stat-val{color:var(--green);}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:4px;font-family:'IBM Plex Mono',monospace;}
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+/* PANEL */
+.panel{background:var(--glass);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(0,240,255,0.015);}
+.panel-title{font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.picon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.pi-red{background:rgba(255,59,92,0.15);border:1px solid rgba(255,59,92,0.3);}
+.pi-cyan{background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.2);}
+.pi-violet{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);}
+.pi-green{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.2);}
+.pi-amber{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);}
+.pbadge{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:3px 8px;border-radius:100px;border:1px solid var(--border);color:var(--muted);}
+.panel-body{padding:18px;}
+/* CHAOS */
 .chaos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.chaos-card{padding:16px;border-radius:12px;border:1px solid;cursor:pointer;transition:all 0.25s;text-align:left;background:transparent;font-family:'Syne',sans-serif;position:relative;overflow:hidden;}
-.chaos-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.25s;}
-.chaos-card:hover::before{opacity:1;}
-.chaos-card:hover{transform:translateY(-2px);}
-.chaos-card.c-red{border-color:rgba(255,59,92,0.3);color:#ff8fa3;}
-.chaos-card.c-red::before{background:radial-gradient(circle at 50% 0%,rgba(255,59,92,0.1),transparent 70%);}
-.chaos-card.c-red:hover{border-color:rgba(255,59,92,0.6);box-shadow:var(--glow-red);}
-.chaos-card.c-amber{border-color:rgba(245,158,11,0.3);color:#fcd34d;}
-.chaos-card.c-amber::before{background:radial-gradient(circle at 50% 0%,rgba(245,158,11,0.1),transparent 70%);}
-.chaos-card.c-amber:hover{border-color:rgba(245,158,11,0.6);box-shadow:0 0 25px rgba(245,158,11,0.25);}
-.chaos-card.c-cyan{border-color:rgba(0,240,255,0.2);color:#a5f3fc;}
-.chaos-card.c-cyan::before{background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 70%);}
-.chaos-card.c-cyan:hover{border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);}
-.chaos-card.c-violet{border-color:rgba(124,58,237,0.3);color:#c4b5fd;}
-.chaos-card.c-violet::before{background:radial-gradient(circle at 50% 0%,rgba(124,58,237,0.1),transparent 70%);}
-.chaos-card.c-violet:hover{border-color:rgba(124,58,237,0.6);box-shadow:var(--glow-violet);}
-.chaos-emoji{font-size:26px;margin-bottom:10px;display:block;}
-.chaos-name{font-size:13px;font-weight:700;margin-bottom:4px;}
-.chaos-desc{font-size:10px;opacity:0.55;font-family:'IBM Plex Mono',monospace;margin-bottom:8px;}
-.chaos-sev{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:100px;font-family:'IBM Plex Mono',monospace;}
-.sev-CRITICAL{background:rgba(255,59,92,0.2);color:#ff8fa3;border:1px solid rgba(255,59,92,0.3);}
-.sev-HIGH{background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.3);}
-.sev-MEDIUM{background:rgba(124,58,237,0.15);color:#c4b5fd;border:1px solid rgba(124,58,237,0.3);}
-.sev-LOW{background:rgba(0,240,255,0.1);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
-.field{margin-bottom:14px;}
-.field-label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-family:'IBM Plex Mono',monospace;}
-.field-input,.field-select{width:100%;padding:11px 14px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:'Syne',sans-serif;outline:none;transition:all 0.2s;}
-.field-input::placeholder{color:var(--muted);}
-.field-input:focus,.field-select:focus{border-color:rgba(0,240,255,0.4);background:rgba(0,240,255,0.03);box-shadow:0 0 0 3px rgba(0,240,255,0.05);}
-.field-select option{background:#071018;}
-.btn-issue{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,rgba(0,240,255,0.15),rgba(124,58,237,0.2));border:1px solid rgba(0,240,255,0.25);color:var(--cyan);font-size:14px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden;letter-spacing:0.5px;}
-.btn-issue::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,240,255,0.1),transparent);transition:left 0.4s;}
-.btn-issue:hover::before{left:100%;}
-.btn-issue:hover{background:linear-gradient(135deg,rgba(0,240,255,0.2),rgba(124,58,237,0.3));border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);transform:translateY(-1px);}
-.issued-toast{display:none;margin-top:14px;padding:14px;border-radius:10px;border:1px solid rgba(0,229,160,0.25);background:rgba(0,229,160,0.04);}
-.issued-toast.show{display:block;animation:toastIn 0.3s ease;}
-@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-.toast-label{font-size:10px;color:var(--green);font-weight:700;letter-spacing:1px;margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
-.toast-token{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);word-break:break-all;line-height:1.7;background:rgba(0,0,0,0.3);padding:8px;border-radius:6px;}
-.toast-meta{display:flex;gap:12px;margin-top:8px;}
-.toast-chip{font-size:10px;font-family:'IBM Plex Mono',monospace;padding:3px 10px;border-radius:100px;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.2);color:var(--green);}
-.passport-scroll{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
-.p-card{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;transition:all 0.2s;}
-.p-card:hover{border-color:var(--border2);background:rgba(0,240,255,0.02);}
-.p-card.is-revoked{opacity:0.35;border-color:rgba(255,59,92,0.2);}
-.p-avatar{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.15);}
-.p-info{flex:1;min-width:0;}
-.p-name{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.p-meta{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
-.trust-tag{font-size:10px;font-weight:700;letter-spacing:0.5px;padding:3px 9px;border-radius:100px;font-family:'IBM Plex Mono',monospace;flex-shrink:0;margin-right:8px;}
-.t-HIGH{background:rgba(255,59,92,0.1);color:#ff8fa3;border:1px solid rgba(255,59,92,0.25);}
-.t-MEDIUM{background:rgba(245,158,11,0.1);color:#fcd34d;border:1px solid rgba(245,158,11,0.25);}
-.t-LOW{background:rgba(0,240,255,0.08);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
-.btn-revoke{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,59,92,0.3);background:rgba(255,59,92,0.08);color:#ff8fa3;font-size:10px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
-.btn-revoke:hover{background:rgba(255,59,92,0.2);border-color:rgba(255,59,92,0.5);}
-.revoked-label{font-size:10px;color:var(--red);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
-.audit-scroll{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
-.a-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:9px;background:rgba(0,0,0,0.25);border-left:2px solid transparent;animation:auditIn 0.35s ease;}
-@keyframes auditIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
-.a-row.ok{border-left-color:var(--green);}
-.a-row.no{border-left-color:var(--red);}
-.a-icon{font-size:14px;margin-top:1px;flex-shrink:0;}
-.a-body{flex:1;min-width:0;}
-.a-main{font-size:12px;font-weight:600;margin-bottom:2px;}
-.a-main em{font-style:normal;color:var(--cyan);}
-.a-sub{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.a-time{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-shrink:0;white-space:nowrap;}
-.terminal{background:rgba(0,0,0,0.6);border-radius:12px;border:1px solid rgba(0,240,255,0.12);overflow:hidden;}
-.terminal-bar{padding:10px 14px;background:rgba(0,240,255,0.04);border-bottom:1px solid rgba(0,240,255,0.1);display:flex;align-items:center;gap:8px;}
-.term-dot{width:10px;height:10px;border-radius:50%;}
-.td-r{background:rgba(255,59,92,0.7);}
-.td-y{background:rgba(245,158,11,0.7);}
-.td-g{background:rgba(0,229,160,0.7);}
-.term-title{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-left:8px;}
-.terminal-body{padding:14px;max-height:180px;overflow-y:auto;}
-.term-line{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.8;display:flex;gap:10px;}
-.term-ts{color:var(--muted);flex-shrink:0;}
-.term-type-info{color:var(--cyan);}
-.term-type-warn{color:var(--amber);}
-.term-type-error{color:var(--red);}
-.term-type-success{color:var(--green);}
-.term-msg{color:rgba(204,232,240,0.7);}
-.term-cursor{display:inline-block;width:7px;height:13px;background:var(--cyan);margin-left:2px;vertical-align:middle;animation:blink 1s steps(1) infinite;}
-@keyframes blink{50%{opacity:0;}}
+.cc{padding:14px;border-radius:10px;border:1px solid;cursor:pointer;transition:all 0.2s;text-align:left;background:transparent;font-family:'Syne',sans-serif;position:relative;overflow:hidden;}
+.cc::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;}
+.cc:hover::before{opacity:1;}
+.cc:hover{transform:translateY(-2px);}
+.cc.cr{border-color:rgba(255,59,92,0.3);color:#ff8fa3;}
+.cc.cr::before{background:radial-gradient(circle at 50% 0%,rgba(255,59,92,0.1),transparent 70%);}
+.cc.cr:hover{border-color:rgba(255,59,92,0.6);box-shadow:var(--glow-red);}
+.cc.ca{border-color:rgba(245,158,11,0.3);color:#fcd34d;}
+.cc.ca::before{background:radial-gradient(circle at 50% 0%,rgba(245,158,11,0.1),transparent 70%);}
+.cc.ca:hover{border-color:rgba(245,158,11,0.6);}
+.cc.cv{border-color:rgba(124,58,237,0.3);color:#c4b5fd;}
+.cc.cv::before{background:radial-gradient(circle at 50% 0%,rgba(124,58,237,0.1),transparent 70%);}
+.cc.cv:hover{border-color:rgba(124,58,237,0.6);box-shadow:var(--glow-violet);}
+.cc.cb{border-color:rgba(0,240,255,0.2);color:#a5f3fc;}
+.cc.cb::before{background:radial-gradient(circle at 50% 0%,rgba(0,240,255,0.08),transparent 70%);}
+.cc.cb:hover{border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);}
+.cc-emoji{font-size:24px;margin-bottom:8px;display:block;}
+.cc-name{font-size:12px;font-weight:700;margin-bottom:3px;}
+.cc-desc{font-size:9px;opacity:0.55;font-family:'IBM Plex Mono',monospace;margin-bottom:6px;}
+.sev-tag{display:inline-flex;align-items:center;gap:3px;font-size:8px;font-weight:700;padding:2px 7px;border-radius:100px;font-family:'IBM Plex Mono',monospace;}
+.s-crit{background:rgba(255,59,92,0.2);color:#ff8fa3;border:1px solid rgba(255,59,92,0.3);}
+.s-high{background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.3);}
+.s-med{background:rgba(124,58,237,0.15);color:#c4b5fd;border:1px solid rgba(124,58,237,0.3);}
+.s-low{background:rgba(0,240,255,0.1);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
+/* AUTO HEAL BTN */
+.btn-auto{width:100%;margin-top:12px;padding:11px;border-radius:9px;border:1px solid rgba(0,229,160,0.3);background:rgba(0,229,160,0.05);color:var(--green);font-size:12px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+.btn-auto:hover{background:rgba(0,229,160,0.12);box-shadow:var(--glow-green);transform:translateY(-1px);}
+/* FORM */
+.field{margin-bottom:12px;}
+.flabel{display:block;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
+.finput,.fselect{width:100%;padding:10px 13px;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:'Syne',sans-serif;outline:none;transition:all 0.2s;}
+.finput::placeholder{color:var(--muted);}
+.finput:focus,.fselect:focus{border-color:rgba(0,240,255,0.4);background:rgba(0,240,255,0.03);}
+.fselect option{background:#071018;}
+.btn-issue{width:100%;padding:12px;border-radius:9px;border:1px solid rgba(0,240,255,0.25);background:linear-gradient(135deg,rgba(0,240,255,0.1),rgba(124,58,237,0.15));color:var(--cyan);font-size:13px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.btn-issue:hover{border-color:rgba(0,240,255,0.5);box-shadow:var(--glow-cyan);transform:translateY(-1px);}
+.toast{display:none;margin-top:12px;padding:12px;border-radius:9px;border:1px solid rgba(0,229,160,0.25);background:rgba(0,229,160,0.04);}
+.toast.show{display:block;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.toast-lbl{font-size:9px;color:var(--green);font-weight:700;letter-spacing:1px;margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
+.toast-token{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);word-break:break-all;line-height:1.6;background:rgba(0,0,0,0.3);padding:7px;border-radius:6px;}
+/* PASSPORT LIST */
+.plist{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;}
+.pcard{display:flex;align-items:center;gap:10px;padding:10px 13px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:9px;transition:all 0.2s;}
+.pcard:hover{border-color:var(--border2);}
+.pcard.revoked{opacity:0.35;}
+.pavatar{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.15);flex-shrink:0;}
+.pinfo{flex:1;min-width:0;}
+.pname{font-size:12px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pmeta{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.pexpiry{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:100px;margin-right:6px;}
+.exp-ok{background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.2);}
+.exp-warn{background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+.ttag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;font-family:'IBM Plex Mono',monospace;margin-right:6px;flex-shrink:0;}
+.tH{background:rgba(255,59,92,0.1);color:#ff8fa3;border:1px solid rgba(255,59,92,0.25);}
+.tM{background:rgba(245,158,11,0.1);color:#fcd34d;border:1px solid rgba(245,158,11,0.25);}
+.tL{background:rgba(0,240,255,0.08);color:#a5f3fc;border:1px solid rgba(0,240,255,0.2);}
+.btn-rev{padding:3px 9px;border-radius:6px;border:1px solid rgba(255,59,92,0.3);background:rgba(255,59,92,0.08);color:#ff8fa3;font-size:9px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+.btn-rev:hover{background:rgba(255,59,92,0.2);}
+/* AUDIT */
+.alist{display:flex;flex-direction:column;gap:5px;max-height:300px;overflow-y:auto;}
+.arow{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:8px;background:rgba(0,0,0,0.25);border-left:2px solid transparent;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+.arow.ok{border-left-color:var(--green);}
+.arow.no{border-left-color:var(--red);}
+.aicon{font-size:13px;flex-shrink:0;margin-top:1px;}
+.abody{flex:1;min-width:0;}
+.amain{font-size:11px;font-weight:600;margin-bottom:1px;}
+.amain em{font-style:normal;color:var(--cyan);}
+.asub{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.atime{font-size:9px;color:var(--muted);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+/* INCIDENT TIMELINE */
+.ilist{display:flex;flex-direction:column;gap:10px;max-height:500px;overflow-y:auto;}
+.icard{padding:16px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,0.3);position:relative;overflow:hidden;}
+.icard.DETECTED{border-left:3px solid var(--amber);}
+.icard.DISPATCHED{border-left:3px solid var(--cyan);}
+.icard.RESOLVED{border-left:3px solid var(--green);}
+.icard.FAILED{border-left:3px solid var(--red);}
+.icard-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.icard-title{font-size:13px;font-weight:700;}
+.istatus{font-size:9px;font-weight:700;padding:3px 10px;border-radius:100px;font-family:'IBM Plex Mono',monospace;letter-spacing:0.5px;}
+.is-DETECTED{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.3);}
+.is-DISPATCHED{background:rgba(0,240,255,0.1);color:var(--cyan);border:1px solid rgba(0,240,255,0.2);}
+.is-RESOLVED{background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.2);}
+.is-FAILED{background:rgba(255,59,92,0.15);color:var(--red);border:1px solid rgba(255,59,92,0.3);}
+.itimeline{display:flex;align-items:center;gap:6px;margin-top:10px;}
+.tstep{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.tstep-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--border);background:transparent;}
+.tstep-dot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(0,229,160,0.5);}
+.tstep-dot.active{background:var(--cyan);border-color:var(--cyan);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,240,255,0.4);}50%{box-shadow:0 0 0 6px rgba(0,240,255,0);}}
+.tstep-dot.failed{background:var(--red);border-color:var(--red);}
+.tstep-lbl{font-size:8px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.tline{flex:1;height:1px;background:var(--border);margin-bottom:14px;}
+.tline.done{background:var(--green);}
+.imeta{display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.imeta span{display:flex;align-items:center;gap:4px;}
+.resolve-time{font-size:11px;font-weight:700;color:var(--green);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+/* REPUTATION */
+.replist{display:flex;flex-direction:column;gap:8px;}
+.repcard{padding:14px;border-radius:11px;border:1px solid var(--border);background:rgba(0,0,0,0.3);transition:all 0.2s;}
+.repcard:hover{border-color:var(--border2);}
+.repcard.blocked{border-color:rgba(255,59,92,0.4);background:rgba(255,59,92,0.03);}
+.rep-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.rep-name{font-size:13px;font-weight:700;}
+.rep-score{font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace;}
+.rep-bar{height:4px;border-radius:100px;background:rgba(255,255,255,0.05);margin-bottom:8px;overflow:hidden;}
+.rep-fill{height:100%;border-radius:100px;transition:width 0.5s ease;}
+.rep-stats{display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.blocked-badge{font-size:9px;padding:2px 8px;border-radius:100px;background:rgba(255,59,92,0.2);color:#ff8fa3;border:1px solid rgba(255,59,92,0.3);font-family:'IBM Plex Mono',monospace;}
+/* TERMINAL */
+.terminal{background:rgba(0,0,0,0.6);border-radius:12px;border:1px solid rgba(0,240,255,0.1);overflow:hidden;}
+.term-bar{padding:9px 14px;background:rgba(0,240,255,0.03);border-bottom:1px solid rgba(0,240,255,0.08);display:flex;align-items:center;gap:7px;}
+.tdot{width:9px;height:9px;border-radius:50%;}
+.td1{background:rgba(255,59,92,0.7);}
+.td2{background:rgba(245,158,11,0.7);}
+.td3{background:rgba(0,229,160,0.7);}
+.term-title-lbl{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-left:6px;}
+.term-body{padding:12px;max-height:160px;overflow-y:auto;}
+.tline{font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.9;display:flex;gap:10px;}
+.tts{color:var(--muted);flex-shrink:0;}
+.ti{color:var(--cyan);}
+.tw{color:var(--amber);}
+.te{color:var(--red);}
+.ts{color:var(--green);}
+.tm{color:rgba(204,232,240,0.65);}
+.tcursor{display:inline-block;width:6px;height:11px;background:var(--cyan);animation:blink 1s steps(1) infinite;}
+/* SCROLLBAR */
 ::-webkit-scrollbar{width:3px;}
 ::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.15);border-radius:2px;}
-.empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace;}
-.empty-icon{font-size:28px;margin-bottom:10px;opacity:0.4;}
-.btn-refresh{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:10px;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;}
-.btn-refresh:hover{border-color:var(--cyan);color:var(--cyan);}
-@media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr);}.grid-2{grid-template-columns:1fr;}.header{grid-template-columns:auto auto;}.header-nav{display:none;}}
+::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.12);border-radius:2px;}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:11px;font-family:'IBM Plex Mono',monospace;}
+.empty-icon{font-size:24px;margin-bottom:8px;opacity:0.4;}
+.btn-sm{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:9px;cursor:pointer;transition:all 0.2s;font-family:'IBM Plex Mono',monospace;}
+.btn-sm:hover{border-color:var(--cyan);color:var(--cyan);}
+@media(max-width:1100px){.stats-row{grid-template-columns:repeat(3,1fr);}.grid2{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
 <div class="app">
-  <header class="header">
-    <div class="brand">
-      <div class="brand-mark"><div class="brand-icon">🛂</div></div>
-      <div class="brand-info">
-        <h1>Agent Identity Passport</h1>
-        <p>// PRODUCTION TRUST FRAMEWORK v1.0</p>
-      </div>
-    </div>
-    <nav class="header-nav">
-      <button class="nav-pill active">Dashboard</button>
-      <button class="nav-pill" onclick="window.open('/metrics','_blank')">Metrics</button>
-      <button class="nav-pill" onclick="window.open('/health','_blank')">Health</button>
-    </nav>
-    <div class="header-status">
-      <div class="time-display" id="clock">00:00:00</div>
-      <div class="status-chip"><div class="pulse-dot"></div>SYSTEM ONLINE</div>
-    </div>
-  </header>
-  <div class="threat-banner" id="threat-banner">
-    <div class="threat-icon">⚠️</div>
-    <div class="threat-text">
-      <div class="threat-title" id="threat-title">CHAOS EVENT DETECTED</div>
-      <div class="threat-body" id="threat-body"></div>
-    </div>
-    <button class="threat-close" onclick="document.getElementById('threat-banner').classList.remove('active')">✕</button>
+<header class="header">
+  <div class="brand">
+    <div class="brand-mark">🛂</div>
+    <div class="brand-info"><h1>Agent Identity Passport</h1><p>// PRODUCTION TRUST FRAMEWORK v2.0</p></div>
   </div>
-  <main class="main">
-    <div class="stats-row">
-      <div class="stat s-cyan"><div class="stat-header"><span class="stat-label">Passports Issued</span><span class="stat-icon">🛂</span></div><div class="stat-num" id="s-total">0</div><div class="stat-sub">all time</div></div>
-      <div class="stat s-green"><div class="stat-header"><span class="stat-label">Actions Executed</span><span class="stat-icon">⚡</span></div><div class="stat-num" id="s-actions">0</div><div class="stat-sub">agent operations</div></div>
-      <div class="stat s-red"><div class="stat-header"><span class="stat-label">Revoked</span><span class="stat-icon">🚫</span></div><div class="stat-num" id="s-revoked">0</div><div class="stat-sub">passports terminated</div></div>
-      <div class="stat s-amber"><div class="stat-header"><span class="stat-label">Denied</span><span class="stat-icon">🔒</span></div><div class="stat-num" id="s-denied">0</div><div class="stat-sub">unauthorized blocked</div></div>
-    </div>
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-red">🔥</div>Chaos Simulator</div><span class="panel-badge">4 SCENARIOS</span></div>
-        <div class="panel-body">
-          <div class="chaos-grid">
-            <button class="chaos-card c-red" onclick="fireChaos('service_down')"><span class="chaos-emoji">💥</span><div class="chaos-name">Service Down</div><div class="chaos-desc">api-gateway · offline</div><span class="chaos-sev sev-CRITICAL">● CRITICAL</span></button>
-            <button class="chaos-card c-amber" onclick="fireChaos('bad_deploy')"><span class="chaos-emoji">🚨</span><div class="chaos-name">Bad Deploy</div><div class="chaos-desc">frontend · broken release</div><span class="chaos-sev sev-HIGH">● HIGH</span></button>
-            <button class="chaos-card c-violet" onclick="fireChaos('memory_leak')"><span class="chaos-emoji">🧠</span><div class="chaos-name">Memory Leak</div><div class="chaos-desc">worker-pod · degrading</div><span class="chaos-sev sev-MEDIUM">● MEDIUM</span></button>
-            <button class="chaos-card c-cyan" onclick="fireChaos('cache_miss')"><span class="chaos-emoji">📦</span><div class="chaos-name">Cache Miss</div><div class="chaos-desc">redis · miss storm</div><span class="chaos-sev sev-LOW">● LOW</span></button>
-          </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" onclick="showTab('incidents',this)">Incidents</button>
+    <button class="nav-btn" onclick="showTab('reputation',this)">Reputation</button>
+    <button class="nav-btn" onclick="window.open('/metrics','_blank')">Metrics</button>
+    <button class="nav-btn" onclick="window.open('/health','_blank')">Health</button>
+  </nav>
+  <div class="header-right">
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="status-chip"><div class="dot"></div>SYSTEM ONLINE</div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('dashboard',null,this)">🏠 Dashboard</div>
+  <div class="tab" onclick="showTab('incidents',null,this)">🔥 Incidents</div>
+  <div class="tab" onclick="showTab('reputation',null,this)">🏆 Reputation</div>
+  <div class="tab" onclick="showTab('passports',null,this)">🪪 Passports</div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page active" id="page-dashboard">
+  <div class="stats-row">
+    <div class="stat c1"><div class="stat-lbl">Passports</div><div class="stat-val" id="s1">0</div><div class="stat-sub">issued</div></div>
+    <div class="stat c2"><div class="stat-lbl">Actions</div><div class="stat-val" id="s2">0</div><div class="stat-sub">executed</div></div>
+    <div class="stat c3"><div class="stat-lbl">Revoked</div><div class="stat-val" id="s3">0</div><div class="stat-sub">terminated</div></div>
+    <div class="stat c4"><div class="stat-lbl">Denied</div><div class="stat-val" id="s4">0</div><div class="stat-sub">blocked</div></div>
+    <div class="stat c5"><div class="stat-lbl">Incidents</div><div class="stat-val" id="s5">0</div><div class="stat-sub">total</div></div>
+    <div class="stat c6"><div class="stat-lbl">Resolved</div><div class="stat-val" id="s6">0</div><div class="stat-sub">auto-healed</div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><div class="picon pi-red">🔥</div>Chaos Simulator</div><span class="pbadge">4 EVENTS</span></div>
+      <div class="panel-body">
+        <div class="chaos-grid">
+          <button class="cc cr" onclick="fireChaos('service_down')"><span class="cc-emoji">💥</span><div class="cc-name">Service Down</div><div class="cc-desc">api-gateway offline</div><span class="sev-tag s-crit">● CRITICAL</span></button>
+          <button class="cc ca" onclick="fireChaos('bad_deploy')"><span class="cc-emoji">🚨</span><div class="cc-name">Bad Deploy</div><div class="cc-desc">broken release pushed</div><span class="sev-tag s-high">● HIGH</span></button>
+          <button class="cc cv" onclick="fireChaos('memory_leak')"><span class="cc-emoji">🧠</span><div class="cc-name">Memory Leak</div><div class="cc-desc">worker-pod degrading</div><span class="sev-tag s-med">● MEDIUM</span></button>
+          <button class="cc cb" onclick="fireChaos('cache_miss')"><span class="cc-emoji">📦</span><div class="cc-name">Cache Miss</div><div class="cc-desc">redis miss storm</div><span class="sev-tag s-low">● LOW</span></button>
         </div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-cyan">🆕</div>Issue Agent Passport</div><span class="panel-badge">JWT · SIGNED</span></div>
-        <div class="panel-body">
-          <div class="field"><label class="field-label">Agent Name</label><input class="field-input" id="agent-name" placeholder="e.g. RecoveryBot-Alpha"/></div>
-          <div class="field"><label class="field-label">Agent Type</label><select class="field-select" id="agent-type"><option value="healing">🔧 Healing Agent</option><option value="monitor">👁 Monitor Agent</option><option value="scaler">📈 Scaler Agent</option><option value="rollback">↩ Rollback Agent</option></select></div>
-          <div class="field"><label class="field-label">Trust Level</label><select class="field-select" id="trust-level"><option value="HIGH">🔴 HIGH — Full system access</option><option value="MEDIUM">🟡 MEDIUM — Limited operations</option><option value="LOW">🔵 LOW — Read only</option></select></div>
-          <button class="btn-issue" onclick="issuePassport()">⬡ &nbsp;ISSUE PASSPORT</button>
-          <div class="issued-toast" id="issued-toast"><div class="toast-label">✓ PASSPORT ISSUED</div><div class="toast-token" id="toast-token"></div><div class="toast-meta"><span class="toast-chip" id="toast-agent"></span><span class="toast-chip" id="toast-trust"></span></div></div>
-        </div>
+        <button class="btn-auto" onclick="autoHeal()">⚡ AUTO-HEAL — Fire & Resolve Automatically</button>
       </div>
     </div>
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-violet">🪪</div>Active Passports</div><button class="btn-refresh" onclick="loadPassports()">↻ REFRESH</button></div>
-        <div class="panel-body"><div class="passport-scroll" id="passport-list"><div class="empty"><div class="empty-icon">🤖</div>No agents registered yet</div></div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="panel-title"><div class="panel-title-icon icon-green">📋</div>Live Audit Trail</div><div class="status-chip" style="font-size:9px;padding:4px 10px;"><div class="pulse-dot"></div>LIVE</div></div>
-        <div class="panel-body"><div class="audit-scroll" id="audit-list"><div class="empty"><div class="empty-icon">📡</div>Awaiting agent events...</div></div></div>
-      </div>
-    </div>
-    <div class="terminal">
-      <div class="terminal-bar"><div class="term-dot td-r"></div><div class="term-dot td-y"></div><div class="term-dot td-g"></div><div class="term-title">agent-passport-service — system log</div></div>
-      <div class="terminal-body" id="terminal-body">
-        <div class="term-line"><span class="term-ts">00:00:00</span><span class="term-type-success">SUCCESS</span><span class="term-msg">Agent Identity Passport initialized</span></div>
-        <div class="term-line"><span class="term-ts">00:00:00</span><span class="term-type-info">INFO</span><span class="term-msg">JWT authentication active · PostgreSQL connected<span class="term-cursor"></span></span></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><div class="picon pi-cyan">🆕</div>Issue Passport</div><span class="pbadge">JWT · SIGNED</span></div>
+      <div class="panel-body">
+        <div class="field"><label class="flabel">Agent Name</label><input class="finput" id="aname" placeholder="e.g. RecoveryBot-1"/></div>
+        <div class="field"><label class="flabel">Agent Type</label><select class="fselect" id="atype"><option value="healing">🔧 Healing Agent</option><option value="monitor">👁 Monitor Agent</option><option value="scaler">📈 Scaler Agent</option><option value="rollback">↩ Rollback Agent</option></select></div>
+        <div class="field"><label class="flabel">Trust Level</label><select class="fselect" id="atrust"><option value="HIGH">🔴 HIGH — Full access</option><option value="MEDIUM">🟡 MEDIUM — Limited</option><option value="LOW">🔵 LOW — Read only</option></select></div>
+        <button class="btn-issue" onclick="issuePassport()">⬡ ISSUE PASSPORT</button>
+        <div class="toast" id="toast"><div class="toast-lbl">✓ PASSPORT ISSUED</div><div class="toast-token" id="toast-token"></div></div>
       </div>
     </div>
-  </main>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><div class="picon pi-green">📋</div>Live Audit Trail</div><div class="status-chip" style="font-size:9px;padding:3px 10px;"><div class="dot"></div>LIVE</div></div>
+    <div class="panel-body"><div class="alist" id="audit-list"><div class="empty"><div class="empty-icon">📡</div>Awaiting events...</div></div></div>
+  </div>
+  <div class="terminal">
+    <div class="term-bar"><div class="tdot td1"></div><div class="tdot td2"></div><div class="tdot td3"></div><div class="term-title-lbl">agent-passport-service — live log</div></div>
+    <div class="term-body" id="term-body">
+      <div class="tline"><span class="tts">00:00:00</span><span class="ts">SUCCESS</span><span class="tm">Agent Identity Passport v2.0 initialized</span></div>
+      <div class="tline"><span class="tts">00:00:00</span><span class="ti">INFO</span><span class="tm">Auto-healing pipeline active · Reputation scoring enabled<span class="tcursor"></span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- INCIDENTS PAGE -->
+<div class="page" id="page-incidents">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><div class="picon pi-red">🔥</div>Incident Timeline</div><button class="btn-sm" onclick="loadIncidents()">↻ REFRESH</button></div>
+    <div class="panel-body"><div class="ilist" id="incident-list"><div class="empty"><div class="empty-icon">🔥</div>No incidents yet — fire some chaos!</div></div></div>
+  </div>
+</div>
+
+<!-- REPUTATION PAGE -->
+<div class="page" id="page-reputation">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><div class="picon pi-amber">🏆</div>Agent Reputation Leaderboard</div><button class="btn-sm" onclick="loadReputation()">↻ REFRESH</button></div>
+    <div class="panel-body"><div class="replist" id="rep-list"><div class="empty"><div class="empty-icon">🤖</div>No agents tracked yet</div></div></div>
+  </div>
+</div>
+
+<!-- PASSPORTS PAGE -->
+<div class="page" id="page-passports">
+  <div class="panel">
+    <div class="panel-head"><div class="panel-title"><div class="picon pi-violet">🪪</div>All Passports</div><button class="btn-sm" onclick="loadPassports()">↻ REFRESH</button></div>
+    <div class="panel-body"><div class="plist" id="passport-list"><div class="empty"><div class="empty-icon">🤖</div>No passports yet</div></div></div>
+  </div>
+</div>
+
 </div>
 <script>
+// CANVAS
 const canvas=document.getElementById('bg-canvas');
 const ctx=canvas.getContext('2d');
-let W,H,particles=[];
+let W,H,parts=[];
 function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
-class Particle{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;this.r=Math.random()*1.5+0.3;this.alpha=Math.random()*0.4+0.05;this.color=Math.random()>0.7?'124,58,237':'0,240,255';}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.color},${this.alpha})`;ctx.fill();}}
-function initParticles(){particles=Array.from({length:120},()=>new Particle());}
-function drawConnections(){for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x;const dy=particles[i].y-particles[j].y;const d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(0,240,255,${0.04*(1-d/100)})`;ctx.lineWidth=0.5;ctx.stroke();}}}}
-function animateParticles(){ctx.clearRect(0,0,W,H);drawConnections();particles.forEach(p=>{p.update();p.draw();});requestAnimationFrame(animateParticles);}
-window.addEventListener('resize',()=>{resize();initParticles();});
-resize();initParticles();animateParticles();
-function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});}
-setInterval(updateClock,1000);updateClock();
-function termLog(msg,type='info'){const tb=document.getElementById('terminal-body');const ts=new Date().toLocaleTimeString('en-US',{hour12:false});const typeMap={info:'INFO',warn:'WARN',error:'ERROR',success:'SUCCESS'};const div=document.createElement('div');div.className='term-line';div.innerHTML=`<span class="term-ts">${ts}</span><span class="term-type-${type}">${typeMap[type]}</span><span class="term-msg">${msg}</span>`;tb.appendChild(div);tb.scrollTop=tb.scrollHeight;if(tb.children.length>50)tb.removeChild(tb.firstChild);}
-async function api(path,method='GET',body=null){const opts={method,headers:{'Content-Type':'application/json'}};if(body)opts.body=JSON.stringify(body);const r=await fetch(path,opts);return r.json();}
-function animateCount(el,target){const current=parseInt(el.textContent)||0;if(current===target)return;const step=target>current?1:-1;const timer=setInterval(()=>{const now=parseInt(el.textContent)||0;if(now===target){clearInterval(timer);return;}el.textContent=now+step;},40);}
-async function loadStats(){try{const s=await api('/stats');animateCount(document.getElementById('s-total'),s.total_passports||0);animateCount(document.getElementById('s-actions'),s.total_actions||0);animateCount(document.getElementById('s-revoked'),s.revoked||0);animateCount(document.getElementById('s-denied'),s.denied_actions||0);}catch(e){}}
-async function issuePassport(){const name=document.getElementById('agent-name').value.trim();if(!name){document.getElementById('agent-name').focus();return;}termLog(`Issuing passport: ${name}`,'info');try{const d=await api('/passport/issue','POST',{agent_name:name,agent_type:document.getElementById('agent-type').value,trust_level:document.getElementById('trust-level').value});document.getElementById('toast-token').textContent=d.token;document.getElementById('toast-agent').textContent='🤖 '+d.agent_name;document.getElementById('toast-trust').textContent='🔐 '+d.trust_level;document.getElementById('issued-toast').classList.add('show');termLog(`Passport issued: ${d.agent_name} [${d.trust_level}]`,'success');loadPassports();loadStats();}catch(e){termLog('Failed: '+e.message,'error');}}
-const agentEmoji={healing:'🔧',monitor:'👁️',scaler:'📈',rollback:'↩️'};
-async function loadPassports(){try{const list=await api('/passports');const el=document.getElementById('passport-list');if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No agents yet</div>';return;}el.innerHTML=list.map(p=>`<div class="p-card ${p.revoked?'is-revoked':''}"><div class="p-avatar">${agentEmoji[p.agent_type]||'🤖'}</div><div class="p-info"><div class="p-name">${p.agent_name}</div><div class="p-meta">${p.id.toString().slice(0,16)}... · ${new Date(p.issued_at).toLocaleTimeString()}</div></div><span class="trust-tag t-${p.trust_level}">${p.trust_level}</span>${!p.revoked?`<button class="btn-revoke" onclick="revokePassport('${p.id}','${p.agent_name}')">REVOKE</button>`:'<span class="revoked-label">REVOKED</span>'}</div>`).join('');}catch(e){}}
-async function revokePassport(id,name){await api('/passport/revoke/'+id,'POST');termLog(`Passport REVOKED: ${name}`,'warn');loadPassports();loadStats();}
-async function fireChaos(type){try{const e=await api('/chaos/simulate','POST',{type});const banner=document.getElementById('threat-banner');document.getElementById('threat-title').textContent=`⚡ CHAOS: ${e.chaos_event.toUpperCase().replace(/_/g,' ')}`;document.getElementById('threat-body').textContent=`Severity: ${e.severity} · Affected: ${e.affected_service} · Required: ${e.required_action} · ${new Date(e.timestamp).toLocaleTimeString()}`;banner.classList.add('active');termLog(`CHAOS: ${type} → ${e.affected_service} [${e.severity}]`,'error');setTimeout(()=>banner.classList.remove('active'),10000);}catch(e){}}
-let lastAuditId=0;
-async function loadAudit(){try{const logs=await api('/audit/log');const el=document.getElementById('audit-list');if(!logs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📡</div>Awaiting events...</div>';return;}if(logs.length>0&&logs[0].id!==lastAuditId){const newLogs=logs.filter(l=>l.id>lastAuditId);newLogs.reverse().forEach(l=>{const ok=!l.result.includes('DENIED');termLog(`${l.agent_name} → ${l.action}: ${ok?'SUCCESS':'DENIED'}`,ok?'success':'warn');});if(logs[0].id)lastAuditId=logs[0].id;}el.innerHTML=logs.map(l=>{const ok=!l.result.includes('DENIED');return`<div class="a-row ${ok?'ok':'no'}"><div class="a-icon">${ok?'✅':'❌'}</div><div class="a-body"><div class="a-main">${l.agent_name} → <em>${l.action}</em> on ${l.target}</div><div class="a-sub">${l.result}</div></div><div class="a-time">${new Date(l.timestamp).toLocaleTimeString()}</div></div>`;}).join('');}catch(e){}}
-loadStats();loadPassports();loadAudit();
-setInterval(()=>{loadStats();loadAudit();loadPassports();},3000);
+class P{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-0.5)*0.25;this.vy=(Math.random()-0.5)*0.25;this.r=Math.random()*1.2+0.2;this.a=Math.random()*0.3+0.05;this.c=Math.random()>0.7?'124,58,237':'0,240,255';}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(${this.c},${this.a})`;ctx.fill();}}
+function init(){parts=Array.from({length:100},()=>new P());}
+function draw(){ctx.clearRect(0,0,W,H);for(let i=0;i<parts.length;i++){for(let j=i+1;j<parts.length;j++){const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<90){ctx.beginPath();ctx.moveTo(parts[i].x,parts[i].y);ctx.lineTo(parts[j].x,parts[j].y);ctx.strokeStyle=`rgba(0,240,255,${0.03*(1-d/90)})`;ctx.lineWidth=0.4;ctx.stroke();}}}parts.forEach(p=>{p.update();p.draw();});requestAnimationFrame(draw);}
+window.addEventListener('resize',()=>{resize();init();});resize();init();draw();
+
+// CLOCK
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false}),1000);
+
+// TABS
+function showTab(name,navBtn,tabEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(tabEl)tabEl.classList.add('active');
+  if(name==='incidents')loadIncidents();
+  if(name==='reputation')loadReputation();
+  if(name==='passports')loadPassports();
+}
+
+// TERMINAL
+function tlog(msg,type='i'){
+  const tb=document.getElementById('term-body');
+  const ts=new Date().toLocaleTimeString('en-US',{hour12:false});
+  const m={i:'ti',w:'tw',e:'te',s:'ts'};
+  const l={i:'INFO',w:'WARN',e:'ERROR',s:'SUCCESS'};
+  const d=document.createElement('div');
+  d.className='tline';
+  d.innerHTML=`<span class="tts">${ts}</span><span class="${m[type]}">${l[type]}</span><span class="tm">${msg}</span>`;
+  tb.appendChild(d);tb.scrollTop=tb.scrollHeight;
+  if(tb.children.length>60)tb.removeChild(tb.firstChild);
+}
+
+// API
+async function api(path,method='GET',body=null){
+  const o={method,headers:{'Content-Type':'application/json'}};
+  if(body)o.body=JSON.stringify(body);
+  const r=await fetch(path,o);return r.json();
+}
+
+// ANIMATE COUNT
+function anim(el,v){
+  const cur=parseInt(el.textContent)||0;
+  if(cur===v)return;
+  const s=v>cur?1:-1;
+  const t=setInterval(()=>{const n=parseInt(el.textContent)||0;if(n===v){clearInterval(t);return;}el.textContent=n+s;},50);
+}
+
+// STATS
+async function loadStats(){
+  try{
+    const s=await api('/stats');
+    anim(document.getElementById('s1'),s.total_passports||0);
+    anim(document.getElementById('s2'),s.total_actions||0);
+    anim(document.getElementById('s3'),s.revoked||0);
+    anim(document.getElementById('s4'),s.denied_actions||0);
+    anim(document.getElementById('s5'),s.total_incidents||0);
+    anim(document.getElementById('s6'),s.resolved_incidents||0);
+  }catch(e){}
+}
+
+// ISSUE PASSPORT
+async function issuePassport(){
+  const name=document.getElementById('aname').value.trim();
+  if(!name)return;
+  tlog(`Issuing passport: ${name}`,'i');
+  try{
+    const d=await api('/passport/issue','POST',{
+      agent_name:name,
+      agent_type:document.getElementById('atype').value,
+      trust_level:document.getElementById('atrust').value
+    });
+    if(d.error){tlog(`BLOCKED: ${d.error}`,'e');return;}
+    document.getElementById('toast-token').textContent=d.token.slice(0,60)+'...';
+    document.getElementById('toast').classList.add('show');
+    tlog(`Passport issued: ${d.agent_name} [${d.trust_level}] expires: ${new Date(d.expires_at).toLocaleTimeString()}`,'s');
+    loadStats();
+  }catch(e){tlog('Error: '+e.message,'e');}
+}
+
+// CHAOS
+async function fireChaos(type){
+  try{
+    const e=await api('/chaos/simulate','POST',{type});
+    tlog(`CHAOS FIRED: ${type.toUpperCase()} → ${e.affected_service} [${e.severity}]`,'e');
+    loadStats();loadIncidents();
+    setTimeout(()=>loadIncidents(),2000);
+  }catch(e){}
+}
+
+// AUTO HEAL
+async function autoHeal(){
+  const types=['service_down','bad_deploy','memory_leak','cache_miss'];
+  const type=types[Math.floor(Math.random()*types.length)];
+  tlog(`AUTO-HEAL triggered: ${type}`,'i');
+  try{
+    const r=await api('/chaos/auto-heal','POST',{type});
+    tlog(`AUTO-HEALED in ${r.resolution_time_ms}ms: ${r.action_taken} on ${r.affected_service}`,'s');
+    loadStats();
+    setTimeout(()=>loadIncidents(),500);
+  }catch(e){tlog('Auto-heal error: '+e.message,'e');}
+}
+
+// AUDIT
+let lastId=0;
+async function loadAudit(){
+  try{
+    const logs=await api('/audit/log');
+    const el=document.getElementById('audit-list');
+    if(!logs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📡</div>Awaiting events...</div>';return;}
+    if(logs[0]?.id && logs[0].id!==lastId){
+      logs.filter(l=>l.id>lastId).reverse().forEach(l=>{
+        const ok=!l.result.includes('DENIED');
+        tlog(`${l.agent_name} → ${l.action} on ${l.target}: ${ok?'SUCCESS':'DENIED'}`,ok?'s':'w');
+      });
+      lastId=logs[0].id;
+    }
+    el.innerHTML=logs.map(l=>{
+      const ok=!l.result.includes('DENIED');
+      return`<div class="arow ${ok?'ok':'no'}">
+        <div class="aicon">${ok?'✅':'❌'}</div>
+        <div class="abody"><div class="amain">${l.agent_name} → <em>${l.action}</em> on ${l.target}</div><div class="asub">${l.result}</div></div>
+        <div class="atime">${new Date(l.timestamp).toLocaleTimeString()}</div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+// PASSPORTS
+async function loadPassports(){
+  try{
+    const list=await api('/passports');
+    const el=document.getElementById('passport-list');
+    if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No passports yet</div>';return;}
+    const emoji={healing:'🔧',monitor:'👁️',scaler:'📈',rollback:'↩️'};
+    el.innerHTML=list.map(p=>{
+      const exp=new Date(p.expires_at);
+      const expired=new Date()>exp;
+      return`<div class="pcard ${p.revoked?'revoked':''}">
+        <div class="pavatar">${emoji[p.agent_type]||'🤖'}</div>
+        <div class="pinfo"><div class="pname">${p.agent_name}</div><div class="pmeta">${p.id.toString().slice(0,14)}...</div></div>
+        <span class="pexpiry ${expired||p.revoked?'exp-warn':'exp-ok'}">${p.revoked?'REVOKED':expired?'EXPIRED':'ACTIVE'}</span>
+        <span class="ttag t${p.trust_level[0]}">${p.trust_level}</span>
+        ${!p.revoked?`<button class="btn-rev" onclick="revoke('${p.id}','${p.agent_name}')">REVOKE</button>`:''}
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+async function revoke(id,name){
+  await api('/passport/revoke/'+id,'POST');
+  tlog(`Passport REVOKED: ${name}`,'w');
+  loadPassports();loadStats();
+}
+
+// INCIDENTS
+async function loadIncidents(){
+  try{
+    const list=await api('/incidents');
+    const el=document.getElementById('incident-list');
+    if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🔥</div>No incidents yet</div>';return;}
+    el.innerHTML=list.map(inc=>{
+      const steps=['DETECTED','DISPATCHED','RESOLVED'];
+      const idx=steps.indexOf(inc.status);
+      const failed=inc.status==='FAILED';
+      return`<div class="icard ${inc.status}">
+        <div class="icard-head">
+          <div class="icard-title">🔥 ${inc.chaos_type.toUpperCase().replace(/_/g,' ')} → ${inc.affected_service}</div>
+          <span class="istatus is-${inc.status}">${inc.status}</span>
+        </div>
+        <div class="imeta">
+          <span>⚡ ${inc.required_action}</span>
+          ${inc.agent_name?`<span>🤖 ${inc.agent_name}</span>`:''}
+          <span>🕐 ${new Date(inc.detected_at).toLocaleTimeString()}</span>
+        </div>
+        <div class="itimeline">
+          <div class="tstep"><div class="tstep-dot ${idx>=0?'done':''}"></div><div class="tstep-lbl">DETECTED</div></div>
+          <div class="tline ${idx>=1?'done':''}"></div>
+          <div class="tstep"><div class="tstep-dot ${idx>=1?'done':idx===0?'active':''}"></div><div class="tstep-lbl">DISPATCHED</div></div>
+          <div class="tline ${idx>=2?'done':''}"></div>
+          <div class="tstep"><div class="tstep-dot ${inc.status==='RESOLVED'?'done':failed?'failed':idx===1?'active':''}"></div><div class="tstep-lbl">${failed?'FAILED':'RESOLVED'}</div></div>
+        </div>
+        ${inc.resolution_time_ms?`<div class="resolve-time">⚡ Resolved in ${inc.resolution_time_ms}ms</div>`:''}
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+// REPUTATION
+async function loadReputation(){
+  try{
+    const list=await api('/reputation');
+    const el=document.getElementById('rep-list');
+    if(!list.length){el.innerHTML='<div class="empty"><div class="empty-icon">🤖</div>No agents tracked yet</div>';return;}
+    el.innerHTML=list.map((r,i)=>{
+      const score=r.reputation_score||100;
+      const color=score>70?'var(--green)':score>40?'var(--amber)':'var(--red)';
+      return`<div class="repcard ${r.is_blocked?'blocked':''}">
+        <div class="rep-head">
+          <div class="rep-name">${['🥇','🥈','🥉'][i]||'🤖'} ${r.agent_name} ${r.is_blocked?'<span class="blocked-badge">BLOCKED</span>':''}</div>
+          <div class="rep-score" style="color:${color}">${score}%</div>
+        </div>
+        <div class="rep-bar"><div class="rep-fill" style="width:${score}%;background:${color}"></div></div>
+        <div class="rep-stats">
+          <span>✅ ${r.successful_actions} success</span>
+          <span>❌ ${r.denied_actions} denied</span>
+          <span>⚡ ${r.total_actions} total</span>
+          <span>🕐 ${new Date(r.last_active).toLocaleTimeString()}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+// AUTO REFRESH
+loadStats();loadAudit();
+setInterval(()=>{loadStats();loadAudit();},3000);
 </script>
 </body>
 </html>

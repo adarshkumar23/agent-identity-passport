@@ -3,12 +3,15 @@ name = "mlh-pe-hackathon"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "eventlet>=0.41.0",
     "faker>=33.0",
     "flask>=3.1",
     "flask-cors>=6.0.2",
     "flask-jwt-extended>=4.7.1",
+    "flask-socketio>=5.6.1",
     "peewee>=3.17",
     "prometheus-flask-exporter>=0.23.2",
     "psycopg2-binary>=2.9",
     "python-dotenv>=1.0",
+    "requests>=2.33.1",
 ]

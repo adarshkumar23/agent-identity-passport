@@ -1,4 +1,4 @@
-# Import your models here so Peewee registers them.
-# Example:
-#   from app.models.product import Product
-from app.models.passport import Passport, AuditLog
+from app.models.passport import (
+    Organization, Policy, Passport,
+    AuditLog, Incident, AgentReputation, ServiceMonitor
+)
